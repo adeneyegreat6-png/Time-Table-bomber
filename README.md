@@ -33,6 +33,13 @@ A colourful, 3D, browser-based game that **teaches** multiplication tables and t
 - New items unlock from **stars** won in quizzes and from the child's **best-ever streak**. Unlocked items are **never taken away**, even if the streak ends.
 - The first rewards come fast: the party hat unlocks after the first day, the cap after the first star. The crown needs 30 stars.
 
+**Long-term rewards: 🔩 bolts and levels (never run out)**
+- Stars stop at 39, so on their own they can't reward a child for months. **Bolts** solve that: 1 bolt for every correct answer, forever, including retries. Replaying old quizzes always earns something, which is also good spaced practice.
+- **Levels** go up every 50 bolts and never stop, with ranks: Rookie → Builder → Engineer → Inventor → Master Inventor → Robot Legend → Times Table Titan.
+- A **"Next reward" bar** on the home screen and in "My robot" always shows the next goal ("48 to go!").
+- **51 unlockable items** in 6 categories: colours (including animated Lava, Galaxy and Diamond), eyes, mouths, hats, extras (jetpack, wings, balloon…) and **pets** (kitten up to a dragon and a mini robot).
+- Unlocks are spread out: early items within the first few quizzes, mid items over weeks (200–900 bolts), and legendary items for months of play (Diamond and the mini robot at 2,000 bolts, Wings at a 50-day streak, the Champion trophy for 3 stars on every module).
+
 ## Accessibility and learning differences
 
 | Need | What the game does |

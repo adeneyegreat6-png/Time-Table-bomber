@@ -286,7 +286,6 @@ summary{cursor:pointer;font-weight:800;font-size:1.1rem}
 
 
 /* ---------- Avatar parts ---------- */
-.mascot.body-rainbow .head{background:linear-gradient(135deg,#ff595e,#ffca3a,#8ac926,#1982c4,#6a4c93)}
 .mascot .av-hat,.mascot .av-extra,.mascot .av-cape{position:absolute;inset:0;pointer-events:none}
 .mascot .av-extra{z-index:2}
 .mascot .av-hat i,.mascot .av-hat b,.mascot .av-extra i,.mascot .av-extra b{position:absolute;display:block}
@@ -336,8 +335,8 @@ summary{cursor:pointer;font-weight:800;font-size:1.1rem}
 .streaknum{margin:0;font-size:1.6rem;font-weight:900}
 .goal{margin:0;font-size:1.05rem;color:var(--soft);font-weight:700}
 .goal.done{color:var(--good)}
-.week{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
-.day{width:50px;text-align:center;border-radius:14px;padding:4px 0;background:#f1eefc;font-weight:800;font-size:.85rem;color:#1f1747}
+.week{display:flex;gap:5px;flex-wrap:nowrap;justify-content:center;margin-top:6px}
+.day{width:44px;text-align:center;border-radius:14px;padding:4px 0;background:#f1eefc;font-weight:800;font-size:.85rem;color:#1f1747}
 .day .di{display:block;font-size:1.35rem;line-height:1.3}
 .day.done{background:#ffe1bd}.day.rest{background:#d6ebff}
 .day.today{outline:3px solid #ff7a00;outline-offset:1px}
@@ -371,6 +370,74 @@ body.contrast .item,body.contrast .cattabs button{background:#000;color:#fff;bor
 .resextra.items{background:#e3f9ec;color:#0b5e33}
 .towercard .mascot{margin:0 auto}
 
+
+/* ---------- More avatar parts (long-term rewards) ---------- */
+.mascot.body-rainbow .head{background:linear-gradient(135deg,#ff595e,#ffca3a,#8ac926,#1982c4,#6a4c93)}
+.mascot.body-ocean .head{background:linear-gradient(#90e0ef,#0077b6 70%,#03045e)}
+.mascot.body-galaxy .head{background:radial-gradient(circle at 20% 30%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 70% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 80% 70%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 35% 80%,#ffd6ff 0 1px,transparent 2px),linear-gradient(135deg,#240046,#5a189a,#3c096c)}
+.mascot.body-galaxy .eye,.mascot.body-galaxy .mouth{box-shadow:0 0 0 3px #fff}
+.mascot.body-lava .head{background:linear-gradient(170deg,#ffba08,#f48c06 35%,#dc2f02 65%,#6a040f);background-size:100% 200%;animation:lava 3s ease-in-out infinite alternate}
+@keyframes lava{to{background-position:0 100%}}
+.mascot.body-diamond .head{background:linear-gradient(120deg,#e0fbfc,#9bf6ff 30%,#fff 45%,#bde0fe 60%,#e0fbfc);background-size:250% 100%;animation:shine 2.5s linear infinite;box-shadow:0 0 18px #9bf6ff,inset 0 -8px 0 rgba(0,0,0,.08)}
+@keyframes shine{to{background-position:-250% 0}}
+.eyes-heart .eye,.eyes-laser .eye{background:none;width:26px;height:26px;top:16px}
+.eyes-heart .eye::after{display:none}
+.eyes-heart .eye::before{content:"♥";position:absolute;inset:0;color:#e63980;font-size:28px;line-height:26px;text-align:center}
+.eyes-wink .eye.r{background:none;border:6px solid #1f1747;border-color:#1f1747 transparent transparent transparent;border-radius:50%;width:22px;height:22px;top:28px;right:16px;animation:none}
+.eyes-wink .eye.r::after{display:none}
+.eyes-glow .eye{background:#00f5d4;box-shadow:0 0 10px #00f5d4,0 0 22px #00f5d4}
+.eyes-laser .eye{width:18px;height:18px;top:22px;border-radius:50%;background:#ff0054;box-shadow:0 0 12px #ff0054;animation:none}
+.eyes-laser .eye::after{display:none}
+.eyes-laser .eye::before{content:"";position:absolute;left:6px;top:6px;width:6px;height:60px;background:linear-gradient(#ff0054,transparent);opacity:.75;animation:laser 1.2s ease-in-out infinite;transform-origin:top}
+@keyframes laser{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+.mouth-grille .mouth{width:42px;left:23px;height:14px;border-radius:4px;background:repeating-linear-gradient(90deg,#1f1747 0 6px,#fff 6px 9px)}
+.mouth-mustache .mouth{width:20px;left:34px;height:7px;bottom:8px}
+.mouth-mustache .mouth::before{content:"";position:absolute;left:-18px;top:-13px;width:56px;height:13px;background:#5a3412;border-radius:60% 60% 30% 30%/100% 100% 25% 25%}
+.mouth-fangs .mouth::before,.mouth-fangs .mouth::after{content:"";position:absolute;top:0;width:7px;height:8px;background:#fff;clip-path:polygon(0 0,100% 0,50% 100%)}
+.mouth-fangs .mouth::before{left:5px}.mouth-fangs .mouth::after{right:5px}
+.hat-chef .av-hat i{left:18px;top:-26px;width:60px;height:38px;background:#fff;border-radius:50% 50% 25% 25%;box-shadow:0 0 0 2px #ddd}
+.hat-chef .av-hat b{left:24px;top:6px;width:48px;height:15px;background:#fff;border:2px solid #ddd;border-radius:3px}
+.hat-tophat .av-hat i{left:26px;top:-30px;width:44px;height:44px;background:#222;border-radius:4px;box-shadow:inset 0 -10px 0 #e63946}
+.hat-tophat .av-hat b{left:12px;top:10px;width:72px;height:9px;background:#222;border-radius:5px}
+.hat-viking .av-hat i{left:16px;top:-4px;width:64px;height:30px;background:linear-gradient(#cfd8e3,#8d99ae);border-radius:32px 32px 4px 4px}
+.hat-viking .av-hat b{left:16px;top:20px;width:64px;height:6px;background:#6c584c}
+.hat-viking .av-hat::before,.hat-viking .av-hat::after{content:"";position:absolute;top:-20px;width:16px;height:30px;background:#fff1d0;border-radius:50% 50% 10% 10%/100% 100% 0 0;box-shadow:inset -3px 0 0 #e9d8a6}
+.hat-viking .av-hat::before{left:4px;transform:rotate(-28deg)}.hat-viking .av-hat::after{left:76px;transform:rotate(28deg)}
+.hat-halo .av-hat i{left:22px;top:-18px;width:52px;height:16px;border:5px solid #ffd400;border-radius:50%;box-shadow:0 0 12px #ffd400,inset 0 0 8px #ffd400;animation:halo 2.4s ease-in-out infinite}
+@keyframes halo{50%{transform:translateY(-5px)}}
+.hat-crown .av-hat i{animation:none}
+.hat-propeller .av-hat i{left:16px;top:0;width:64px;height:26px;border-radius:32px 32px 4px 4px;background:conic-gradient(from 0deg at 50% 100%,#ff595e 0 25%,#ffca3a 0 50%,#1982c4 0 75%,#8ac926 0)}
+.hat-propeller .av-hat::before{content:"";position:absolute;left:46px;top:-8px;width:4px;height:10px;background:#555}
+.hat-propeller .av-hat b{left:26px;top:-12px;width:44px;height:7px;background:#e63946;border-radius:4px;animation:prop .35s linear infinite}
+@keyframes prop{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.08)}}
+.hat-unicorn .av-hat i{left:38px;top:-34px;width:20px;height:46px;background:repeating-linear-gradient(160deg,#ffd6ff 0 6px,#f8a1ff 6px 10px,#a0e7ff 10px 14px);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.extra-scarf .av-extra i{left:10px;top:84px;width:76px;height:14px;border-radius:7px;background:repeating-linear-gradient(90deg,#e63946 0 10px,#fff 10px 20px)}
+.extra-scarf .av-extra b{left:62px;top:90px;width:14px;height:26px;border-radius:4px;background:repeating-linear-gradient(0deg,#e63946 0 8px,#fff 8px 16px)}
+.extra-balloon .av-extra{animation:bob 3s ease-in-out infinite}
+.extra-balloon .av-extra i{left:90px;top:26px;width:2px;height:72px;background:#555}
+.extra-balloon .av-extra b{left:77px;top:-8px;width:30px;height:36px;background:radial-gradient(circle at 35% 30%,#ffb3c6,#ff4d6d 55%);border-radius:50% 50% 50% 50%/58% 58% 42% 42%}
+.extra-jetpack .av-cape,.extra-wings .av-cape{inset:auto;z-index:-1}
+.extra-jetpack .av-cape{left:-12px;top:40px;width:20px;height:50px;background:linear-gradient(90deg,#8d99ae,#cfd8e3,#8d99ae);border-radius:9px;box-shadow:100px 0 0 #a9b4c2}
+.extra-jetpack .av-extra i,.extra-jetpack .av-extra b{top:88px;width:14px;height:26px;background:linear-gradient(#ffd400,#ff5400 70%,transparent);border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:jet .25s ease-in-out infinite alternate;transform-origin:top}
+.extra-jetpack .av-extra i{left:-9px}.extra-jetpack .av-extra b{left:91px}
+@keyframes jet{to{transform:scaleY(1.35)}}
+.extra-wings .av-cape{left:-32px;top:24px;width:160px;height:64px;animation:flap 1.4s ease-in-out infinite}
+.extra-wings .av-cape::before,.extra-wings .av-cape::after{content:"";position:absolute;top:0;width:56px;height:62px;background:repeating-linear-gradient(170deg,#fff 0 12px,#e3f1ff 12px 15px);box-shadow:0 2px 5px rgba(0,60,140,.3)}
+.extra-wings .av-cape::before{left:0;border-radius:90% 10% 30% 70%;transform:rotate(-12deg)}
+.extra-wings .av-cape::after{right:0;border-radius:10% 90% 70% 30%;transform:rotate(12deg)}
+@keyframes flap{50%{transform:scaleY(.75) translateY(4px)}}
+.extra-trophy .av-extra b{left:60px;top:70px;width:36px;height:36px;font-size:30px;line-height:36px}
+.extra-trophy .av-extra b::before{content:"🏆"}
+.mascot .av-pet{position:absolute;right:-38px;bottom:-4px;font-size:34px;line-height:1;animation:petbob 1.8s ease-in-out infinite;z-index:3}
+.mascot.pet-none .av-pet{display:none}
+@keyframes petbob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}}
+.nextbox{width:100%;max-width:420px;margin-top:8px}
+.nextbox p{margin:4px 0;font-weight:800}
+.nextbox .nxt{font-size:.95rem;color:var(--soft)}
+.collected{margin:0;font-weight:900;font-size:1.1rem}
+.boltplus{display:inline-block;background:#1f1747;color:#fff;border-radius:999px;padding:2px 10px;font-size:1rem;animation:popin .5s cubic-bezier(.34,1.56,.64,1)}
+.resextra.bolts{background:#e8e4ff;color:#2d1b7a}
+
 /* confetti */
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;background:#ffd400;color:#000;font-weight:900;font-size:2rem;padding:12px 28px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:toast 1.6s ease forwards;pointer-events:none}
@@ -403,7 +470,7 @@ body.contrast .item,body.contrast .cattabs button{background:#000;color:#fff;bor
     <div class="dailytop"><span class="flame" id="flame" aria-hidden="true">🔥</span>
       <div><p class="streaknum" id="streakNum"></p><p class="goal" id="dailyGoal"></p></div></div>
     <div><div class="week" id="week" role="list" aria-label="The last 7 days"></div>
-      <p class="restdays" id="restDays"></p></div>
+      <p class="restdays" id="restDays"></p><div class="nextbox" data-next><p class="lvl"></p><div class="progressbar" role="progressbar" aria-label="Progress to next reward" aria-valuemin="0" aria-valuemax="100"><div></div></div><p class="nxt"></p></div></div>
     <div class="mascot" data-avatar aria-hidden="true"></div>
   </div>
   <div class="howto">
@@ -515,7 +582,9 @@ body.contrast .item,body.contrast .cattabs button{background:#000;color:#fff;bor
       <div class="namerow"><label for="avName">Robot name:</label>
         <input id="avName" maxlength="12" autocomplete="off" spellcheck="false">
         <button class="btn small blue" id="nameDice" aria-label="Pick a random robot name"><span aria-hidden="true">🎲</span></button></div>
-      <p style="margin:0;font-size:1.1rem">Win <b>⭐ stars</b> in quizzes and keep your <b>🔥 streak</b> going to unlock new things for your robot!</p>
+      <div class="nextbox" data-next><p class="lvl"></p><div class="progressbar" role="progressbar" aria-label="Progress to next reward" aria-valuemin="0" aria-valuemax="100"><div></div></div><p class="nxt"></p></div>
+      <p class="collected" id="collected"></p>
+      <p style="margin:0;font-size:1.05rem">Every right answer earns a <b>🔩 bolt</b>. Win <b>⭐ stars</b> and keep your <b>🔥 streak</b> going to unlock even more!</p>
     </div>
     <div class="card">
       <div class="cattabs" id="cattabs" aria-label="Choose what to change"></div>
@@ -536,6 +605,7 @@ body.contrast .item,body.contrast .cattabs button{background:#000;color:#fff;bor
     <div class="unlock" id="resUnlock" hidden></div>
     <div class="resextra streak" id="resStreak" hidden></div>
     <div class="resextra items" id="resItems" hidden></div>
+    <div class="resextra bolts" id="resBolts" hidden></div>
     <div class="practise" id="resPractise" hidden><h3>Facts to practise</h3><ul id="resList"></ul></div>
     <div class="homebtns">
       <button class="btn green big" id="resNext">Next module <span aria-hidden="true">→</span></button>
@@ -618,7 +688,8 @@ let state;
 try{ state = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ state = {}; }
 state = {progress:state.progress||{}, settings:Object.assign({}, defaults.settings, state.settings||{}),
   daily:Object.assign({streak:0,best:0,lastDay:null,freezes:1,history:{}}, state.daily||{}),
-  avatar:Object.assign({color:'yellow',eyes:'normal',mouth:'smile',hat:'none',extra:'none',name:'Blox'}, state.avatar||{}),
+  avatar:Object.assign({color:'yellow',eyes:'normal',mouth:'smile',hat:'none',extra:'none',pet:'none',name:'Blox'}, state.avatar||{}),
+  bolts:state.bolts||0,
   seen:state.seen||null};
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
 const S = () => state.settings;
@@ -848,7 +919,7 @@ function updateDaily(){
   g.textContent = done ? "✓ Today's goal done! Come back tomorrow." : "Today's goal: finish 1 lesson or 1 quiz. Any score counts!";
   g.classList.toggle('done', done);
   $('#flame').classList.toggle('cold', !done);
-  renderWeek($('#week'));
+  renderWeek($('#week')); renderProgress();
   $('#restDays').textContent = `💤 Rest days saved: ${D.freezes}. If you miss a day, a rest day keeps your streak safe. Earn one every 7 days.`;
 }
 
@@ -857,32 +928,67 @@ function updateDaily(){
    ============================================================ */
 const AV = {
   color:[{id:'yellow',name:'Sunny',v:'#f9a826'},{id:'blue',name:'Sky',v:'#3a86ff'},{id:'pink',name:'Bubblegum',v:'#ff5d9e'},{id:'green',name:'Leaf',v:'#38b000'},
-         {id:'purple',name:'Purple',v:'#8338ec',req:{stars:3}},{id:'orange',name:'Orange',v:'#fb5607',req:{streak:2}},{id:'silver',name:'Silver',v:'#9aa5b1',req:{stars:9}},
-         {id:'rainbow',name:'Rainbow',v:'rainbow',req:{streak:7}},{id:'gold',name:'Gold',v:'#e0b100',req:{stars:20}}],
-  eyes:[{id:'normal',name:'Bright'},{id:'happy',name:'Happy',req:{stars:2}},{id:'star',name:'Star eyes',req:{streak:3}},{id:'cool',name:'Sunglasses',req:{stars:12}}],
-  mouth:[{id:'smile',name:'Smile'},{id:'grin',name:'Big grin'},{id:'o',name:'Wow!',req:{streak:2}},{id:'tongue',name:'Silly',req:{stars:5}}],
+         {id:'purple',name:'Purple',v:'#8338ec',req:{stars:3}},{id:'orange',name:'Orange',v:'#fb5607',req:{streak:2}},{id:'mint',name:'Mint',v:'#2ec4b6',req:{bolts:50}},
+         {id:'silver',name:'Silver',v:'#9aa5b1',req:{stars:9}},{id:'cherry',name:'Cherry',v:'#d00000',req:{bolts:150}},{id:'rainbow',name:'Rainbow',v:'grad',req:{streak:7}},
+         {id:'ocean',name:'Ocean',v:'grad',req:{streak:14}},{id:'gold',name:'Gold',v:'#e0b100',req:{stars:20}},{id:'galaxy',name:'Galaxy',v:'grad',req:{bolts:400}},
+         {id:'lava',name:'Lava',v:'grad',req:{bolts:800}},{id:'diamond',name:'Diamond',v:'grad',req:{bolts:2000}}],
+  eyes:[{id:'normal',name:'Bright'},{id:'happy',name:'Happy',req:{stars:2}},{id:'star',name:'Star eyes',req:{streak:3}},{id:'heart',name:'Heart eyes',req:{bolts:100}},
+        {id:'cool',name:'Sunglasses',req:{stars:12}},{id:'wink',name:'Wink',req:{bolts:250}},{id:'glow',name:'Glow eyes',req:{streak:21}},{id:'laser',name:'Laser eyes',req:{bolts:1200}}],
+  mouth:[{id:'smile',name:'Smile'},{id:'grin',name:'Big grin'},{id:'o',name:'Wow!',req:{streak:2}},{id:'tongue',name:'Silly',req:{stars:5}},
+         {id:'grille',name:'Robot grille',req:{bolts:75}},{id:'mustache',name:'Moustache',req:{bolts:300}},{id:'fangs',name:'Vampire',req:{bolts:500}}],
   hat:[{id:'none',name:'No hat'},{id:'party',name:'Party hat',req:{streak:1}},{id:'cap',name:'Cap',req:{stars:1}},{id:'headphones',name:'Headphones',req:{stars:6}},
-       {id:'wizard',name:'Wizard hat',req:{streak:5}},{id:'crown',name:'Crown',req:{stars:30}}],
-  extra:[{id:'none',name:'Nothing'},{id:'bowtie',name:'Bow tie',req:{stars:4}},{id:'cape',name:'Super cape',req:{streak:4}},{id:'medal',name:'Gold medal',req:{stars:15}}]
+       {id:'chef',name:'Chef hat',req:{bolts:120}},{id:'tophat',name:'Top hat',req:{bolts:200}},{id:'wizard',name:'Wizard hat',req:{streak:5}},
+       {id:'viking',name:'Viking helmet',req:{bolts:450}},{id:'unicorn',name:'Unicorn horn',req:{perfect:6}},{id:'halo',name:'Halo',req:{streak:30}},
+       {id:'crown',name:'Crown',req:{stars:30}},{id:'propeller',name:'Propeller cap',req:{bolts:1000}}],
+  extra:[{id:'none',name:'Nothing'},{id:'scarf',name:'Scarf',req:{bolts:60}},{id:'bowtie',name:'Bow tie',req:{stars:4}},{id:'cape',name:'Super cape',req:{streak:4}},
+         {id:'balloon',name:'Balloon',req:{bolts:350}},{id:'medal',name:'Gold medal',req:{stars:15}},{id:'jetpack',name:'Jetpack',req:{bolts:700}},
+         {id:'wings',name:'Wings',req:{streak:50}},{id:'trophy',name:'Champion trophy',req:{perfect:13}}],
+  pet:[{id:'none',name:'No pet'},{id:'cat',name:'Kitten',e:'🐱',req:{bolts:25}},{id:'dog',name:'Puppy',e:'🐶',req:{bolts:90}},{id:'owl',name:'Owl',e:'🦉',req:{perfect:1}},
+       {id:'turtle',name:'Turtle',e:'🐢',req:{streak:10}},{id:'octopus',name:'Octopus',e:'🐙',req:{bolts:300}},{id:'fox',name:'Fox',e:'🦊',req:{bolts:600}},
+       {id:'unicorn',name:'Unicorn',e:'🦄',req:{bolts:900}},{id:'dragon',name:'Dragon',e:'🐉',req:{bolts:1500}},{id:'robot',name:'Mini robot',e:'🤖',req:{bolts:2000}}]
 };
-const CATS = [['color','Colour'],['eyes','Eyes'],['mouth','Mouth'],['hat','Hats'],['extra','Extras']];
+const CATS = [['color','Colour'],['eyes','Eyes'],['mouth','Mouth'],['hat','Hats'],['extra','Extras'],['pet','Pets']];
 const NAMES = ['Blox','Zippy','Bolt','Pixel','Sparky','Nova','Cubey','Turbo','Gizmo','Echo','Ziggy','Rocket','Beep','Dot'];
 const totalStars = () => [...ORDER, MIX].reduce((a,m)=>a+(state.progress[m]?.stars||0),0);
 const allItems = () => CATS.flatMap(([c]) => AV[c].map(i => ({...i, cat:c, key:c+':'+i.id})));
-const isItemUnlocked = i => !i.req || (i.req.stars && totalStars() >= i.req.stars) || (i.req.streak && state.daily.best >= i.req.streak);
-const reqText = r => r.stars ? `Win ${r.stars} ⭐` : `${r.streak}-day streak`;
-const reqSpeak = r => r.stars ? `win ${r.stars} stars` : `keep a ${r.streak} day streak`;
+const perfectCount = () => [...ORDER, MIX].filter(m => state.progress[m]?.stars === 3).length;
+const isItemUnlocked = i => !i.req || (i.req.stars && totalStars() >= i.req.stars) || (i.req.streak && state.daily.best >= i.req.streak)
+  || (i.req.bolts && state.bolts >= i.req.bolts) || (i.req.perfect && perfectCount() >= i.req.perfect);
+/* Bolts never run out: 1 per correct answer, forever. Levels keep going too. */
+const LEVEL_SIZE = 50;
+const RANKS = [[1,'Rookie'],[3,'Builder'],[6,'Engineer'],[10,'Inventor'],[16,'Master Inventor'],[25,'Robot Legend'],[40,'Times Table Titan']];
+const levelOf = b => Math.floor(b/LEVEL_SIZE)+1;
+const rankOf = lv => RANKS.filter(r => lv >= r[0]).pop()[1];
+function nextReward(){
+  const b = state.bolts;
+  const boltItems = allItems().filter(i => i.req?.bolts).sort((x,y)=>x.req.bolts-y.req.bolts);
+  const next = boltItems.find(i => i.req.bolts > b);
+  if(next){ const prev = Math.max(0, ...boltItems.filter(i=>i.req.bolts<=b).map(i=>i.req.bolts));
+    return {text:`Next reward: ${next.name} at ${next.req.bolts} 🔩 (${next.req.bolts-b} to go!)`, pct:(b-prev)/(next.req.bolts-prev)}; }
+  const lv = levelOf(b), into = b % LEVEL_SIZE;
+  return {text:`Every bolt reward collected! ${LEVEL_SIZE-into} 🔩 to level ${lv+1}.`, pct:into/LEVEL_SIZE};
+}
+function renderProgress(){
+  const lv = levelOf(state.bolts), nr = nextReward();
+  $$('[data-next]').forEach(el => {
+    el.querySelector('.lvl').textContent = `🔩 ${state.bolts} bolts · Level ${lv} ${rankOf(lv)}`;
+    el.querySelector('.nxt').textContent = nr.text;
+    const bar = el.querySelector('.progressbar'); bar.firstElementChild.style.width = Math.round(nr.pct*100)+'%'; bar.setAttribute('aria-valuenow', Math.round(nr.pct*100));
+  });
+}
+const reqText = r => r.stars ? `Win ${r.stars} ⭐` : r.bolts ? `${r.bolts} 🔩` : r.perfect ? `${r.perfect} perfect quiz${r.perfect>1?'zes':''}` : `${r.streak}-day streak`;
+const reqSpeak = r => r.stars ? `win ${r.stars} stars` : r.bolts ? `collect ${r.bolts} bolts` : r.perfect ? `get 3 stars on ${r.perfect} ${r.perfect>1?'quizzes':'quiz'}` : `keep a ${r.streak} day streak`;
 const avName = () => (state.avatar.name || 'Blox').trim() || 'Blox';
 function paintAvatar(el, av=state.avatar, extraCls=''){
   const col = AV.color.find(c=>c.id===av.color) || AV.color[0];
-  el.className = `mascot ${extraCls} eyes-${av.eyes} mouth-${av.mouth} hat-${av.hat} extra-${av.extra}` + (col.v==='rainbow'?' body-rainbow':'');
-  if(col.v!=='rainbow') el.style.setProperty('--av', col.v);
-  el.innerHTML = '<div class="av-cape"></div><div class="ant"></div><div class="head"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div><div class="av-hat"><i></i><b></b></div><div class="av-extra"><i></i><b></b></div><div class="feet"></div>';
+  el.className = `mascot ${extraCls} eyes-${av.eyes} mouth-${av.mouth} hat-${av.hat} extra-${av.extra} pet-${av.pet||'none'}` + (col.v==='grad'?' body-'+col.id:'');
+  el.style.setProperty('--av', col.v==='grad' ? '#9aa5b1' : col.v);
+  el.innerHTML = `<div class="av-cape"></div><div class="ant"></div><div class="head"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div><div class="av-hat"><i></i><b></b></div><div class="av-extra"><i></i><b></b></div><div class="feet"></div><div class="av-pet">${(AV.pet.find(p=>p.id===av.pet)||{}).e||''}</div>`;
 }
 const paintAll = () => $$('[data-avatar]').forEach(el => paintAvatar(el));
 function cheer(){ $$('[data-avatar]').forEach(el => { el.classList.remove('happy'); void el.offsetWidth; el.classList.add('happy'); setTimeout(()=>el.classList.remove('happy'), 1900); }); }
 function checkNewItems(){
-  const fresh = allItems().filter(i => isItemUnlocked(i) && !state.seen.includes(i.key));
+  const fresh = allItems().filter(i => i.req && isItemUnlocked(i) && !state.seen.includes(i.key));
   fresh.forEach(i => state.seen.push(i.key)); if(fresh.length) save();
   return fresh;
 }
@@ -894,6 +1000,8 @@ function openStudio(){
   $('#avName').value = avName();
   $('#studioStreak').textContent = `🔥 Best streak: ${state.daily.best}`;
   $('#studioStars').textContent = `⭐ ${totalStars()}`;
+  renderProgress();
+  const all = allItems().filter(i=>i.req); $('#collected').textContent = `🎒 ${all.filter(isItemUnlocked).length} of ${all.length} items collected`;
   paintAll(); renderStudio();
 }
 function renderStudio(){
@@ -1206,7 +1314,7 @@ function options(q){
 
 function startQuiz(mod){
   const list = makeQuestions(mod);
-  Q = {mod, list, idx:0, total:list.length, score:0, streak:0, bestStreak:0, attempts:0, locked:false, missed:[], typed:''};
+  Q = {mod, list, idx:0, total:list.length, bolts:0, lv0:levelOf(state.bolts), score:0, streak:0, bestStreak:0, attempts:0, locked:false, missed:[], typed:''};
   show('quiz');
   $('#quizTitle').textContent = mod===MIX ? 'Mixed Challenge' : `Quiz: the ${mod} times table`;
   if(!qScene) qScene = new Scene($('#qStage'), {max:34});
@@ -1305,7 +1413,8 @@ function answer(val, el){
     }
     if(el && el.classList.contains('ans')){ el.classList.add('right'); el.insertAdjacentHTML('beforeend','<span class="mark" aria-hidden="true">✓</span>'); }
     const praise = firstTry ? PRAISE[rnd(PRAISE.length)] : 'Yes! Well done for trying again!';
-    fb.className='feedback good'; fb.innerHTML = `<span class="fic" aria-hidden="true">✓</span> ${praise} <b>${fact}</b>`;
+    state.bolts++; Q.bolts++; save();
+    fb.className='feedback good'; fb.innerHTML = `<span class="fic" aria-hidden="true">✓</span> ${praise} <b>${fact}</b> <span class="boltplus">+1 🔩</span>`;
     sfx.good(); burstAt(el, firstTry?60:30); cheer();
     say(`${praise} ${q.x} times ${q.y} equals ${q.p}.`);
     if(firstTry && [3,5,8,10].includes(Q.streak)){ setTimeout(()=>{ toast(`🔥 ${Q.streak} in a row!`); confetti(120); say(`${Q.streak} in a row! You're on fire!`); }, 500); }
@@ -1412,8 +1521,12 @@ function finishQuiz(){
   if(day) rs.textContent = `🔥 Day ${day.streak} streak! ${day.earnedRest?'You earned a 💤 rest day! ':''}Come back tomorrow for day ${day.streak+1}.`;
   ri.hidden = !items.length;
   if(items.length) ri.textContent = `🎁 New for ${avName()}: ${items.map(i=>i.name).join(', ')}! Visit "My robot" to try ${items.length>1?'them':'it'} on.`;
+  const lv = levelOf(state.bolts), levelUp = lv > Q.lv0, rb = $('#resBolts');
+  rb.hidden = false;
+  rb.textContent = `🔩 +${Q.bolts} bolts! ${levelUp ? `⬆ LEVEL UP! You're level ${lv}: ${rankOf(lv)}!` : nextReward().text}`;
+  if(levelUp) setTimeout(()=>{ toast(`⬆ Level ${lv}!`); confetti(150, innerWidth*.5, innerHeight*.6, 1.2); }, 2200);
   paintAll(); setTimeout(cheer, 600);
-  say(`${$('#resTitle').textContent.replace(/[^\w\s!']/g,'')}. You got ${score} out of ${total}. ${msgs[stars]} ${newly.length?un.textContent.replace(/[^\w\s!]/g,''):''} ${day?`Day ${day.streak} of your streak!`:''} ${items.length?`New for your robot: ${items.map(i=>i.name).join(', ')}!`:''}`);
+  say(`${$('#resTitle').textContent.replace(/[^\w\s!']/g,'')}. You got ${score} out of ${total}. ${msgs[stars]} ${newly.length?un.textContent.replace(/[^\w\s!]/g,''):''} ${day?`Day ${day.streak} of your streak!`:''} ${items.length?`New for your robot: ${items.map(i=>i.name).join(', ')}!`:''} You earned ${Q.bolts} bolts. ${levelUp?`Level up! You are now a level ${lv} ${rankOf(lv)}!`:''}`);
 }
 
 /* ============================================================
@@ -1434,7 +1547,7 @@ $$('[data-set]').forEach(i => i.onchange = () => {
   if(i.dataset.set==='unlockAll' && !$('#map').hidden) openMap();
 });
 $('#closeSettings').onclick = () => { $('#settings').close(); if(!$('#map').hidden) openMap(); };
-$('#resetBtn').onclick = () => { if(confirm('Delete all stars, streaks, robot items and progress on this device?')){ state.progress={}; state.daily={streak:0,best:0,lastDay:null,freezes:1,history:{}}; state.avatar={color:'yellow',eyes:'normal',mouth:'smile',hat:'none',extra:'none',name:'Blox'}; state.seen=allItems().filter(isItemUnlocked).map(i=>i.key); save(); paintAll(); $('#settings').close(); openMap(); } };
+$('#resetBtn').onclick = () => { if(confirm('Delete all stars, streaks, robot items and progress on this device?')){ state.progress={}; state.daily={streak:0,best:0,lastDay:null,freezes:1,history:{}}; state.avatar={color:'yellow',eyes:'normal',mouth:'smile',hat:'none',extra:'none',pet:'none',name:'Blox'}; state.bolts=0; state.seen=allItems().filter(isItemUnlocked).map(i=>i.key); save(); paintAll(); $('#settings').close(); openMap(); } };
 
 applySettings();
 checkStreak();
