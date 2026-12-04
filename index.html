@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Times Table Towers: learn multiplication with 3D blocks, towers and grids, then test yourself with fun quizzes.">
+<title>Times Table Towers</title>
+<style>
+/* ============================================================
+   THEME & BASE
+   ============================================================ */
+:root{
+  --bg1:#3a1c8f; --bg2:#0c6bb8; --bg3:#11a39a;
+  --card:#ffffff; --ink:#1f1747; --soft:#6b6390;
+  --accent:#ff7a00; --accent-d:#c75400;
+  --good:#11884a; --good-bg:#d9f7e6;
+  --oops:#b8336a; --oops-bg:#fde4ee;
+  --focus:#ffd400;
+  --font:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+  --radius:22px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{font-size:100%}
+body{
+  margin:0; min-height:100vh; font-family:var(--font); color:var(--ink);
+  background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3),var(--bg1));
+  background-size:400% 400%; animation:bgshift 24s ease infinite;
+  line-height:1.5; overflow-x:hidden;
+}
+@keyframes bgshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+button{font-family:inherit;font-size:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px;border-radius:12px}
+[tabindex="-1"]:focus{outline:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:10px 16px;border-radius:10px;z-index:100}
+.skip:focus{left:8px}
+
+/* ---------- Accessibility modes ---------- */
+body.easy-font{--font:Verdana,Tahoma,"Comic Sans MS",Arial,sans-serif;letter-spacing:.05em;word-spacing:.16em;line-height:1.75}
+body.big{font-size:118%}
+body.contrast{--card:#000;--ink:#fff;--soft:#ffe96b;--accent:#ffd400;--accent-d:#ffd400;--good:#7dffb0;--good-bg:#002a12;--oops:#ff9cc4;--oops-bg:#2a0012;background:#000;animation:none}
+body.contrast .card,body.contrast .modcard,body.contrast dialog{border:3px solid #ffd400}
+body.contrast .btn{background:#ffd400;color:#000;box-shadow:0 6px 0 #9c8200}
+body.contrast .btn.ghost{background:#000;color:#ffd400;border:3px solid #ffd400}
+body.contrast .bgcubes{display:none}
+body.calm{animation:none}
+body.calm *,body.calm *::before,body.calm *::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;transition-delay:0s !important}
+body.calm .bgcubes{display:none}
+
+/* ============================================================
+   FLOATING 3D BACKGROUND CUBES
+   ============================================================ */
+.bgcubes{position:fixed;inset:0;pointer-events:none;perspective:900px;z-index:0;overflow:hidden}
+.bgc{position:absolute;transform-style:preserve-3d;animation:floaty 14s ease-in-out infinite}
+.bgc .cube{animation:spin 18s linear infinite;position:relative}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-60px)}}
+@keyframes spin{from{transform:rotateX(0) rotateY(0)}to{transform:rotateX(360deg) rotateY(720deg)}}
+
+/* ============================================================
+   CSS 3D CUBES (used everywhere)
+   ============================================================ */
+.cube{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform-style:preserve-3d;
+  transition:transform .75s cubic-bezier(.34,1.45,.64,1)}
+.cube .f{position:absolute;inset:0;background:var(--c);border-radius:12%;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.2),inset 0 0 calc(var(--s)*.3) rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;
+  font-size:calc(var(--s)*.45);text-shadow:0 2px 0 rgba(0,0,0,.3);backface-visibility:hidden;
+  transition:opacity .3s}
+.cube.pre .f{opacity:0}
+.cube .fr{transform:translateZ(calc(var(--s)/2))}
+.cube .bk{transform:rotateY(180deg) translateZ(calc(var(--s)/2));background:color-mix(in srgb,var(--c) 75%,#000)}
+.cube .rt{transform:rotateY(90deg) translateZ(calc(var(--s)/2));background:color-mix(in srgb,var(--c) 80%,#000)}
+.cube .lt{transform:rotateY(-90deg) translateZ(calc(var(--s)/2));background:color-mix(in srgb,var(--c) 85%,#000)}
+.cube .tp{transform:rotateX(90deg) translateZ(calc(var(--s)/2));background:color-mix(in srgb,var(--c) 75%,#fff)}
+.cube .bt{transform:rotateX(-90deg) translateZ(calc(var(--s)/2));background:color-mix(in srgb,var(--c) 60%,#000)}
+.cube.glow .f{box-shadow:inset 0 0 0 3px #fff,0 0 18px #fff}
+
+.stage{position:relative;height:300px;perspective:1000px;touch-action:none;cursor:grab;user-select:none}
+.stage:active{cursor:grabbing}
+.world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.4,1.2,.5,1)}
+.world.dragging{transition:none}
+
+/* ============================================================
+   LAYOUT & COMMON UI
+   ============================================================ */
+main{position:relative;z-index:1}
+.screen{min-height:100vh;padding:18px clamp(12px,3vw,32px) 40px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 14px 40px rgba(10,0,60,.35);padding:clamp(16px,3vw,28px)}
+.topbar{width:100%;max-width:1150px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1,.topbar h2{margin:0;color:#fff;font-size:clamp(1.3rem,3.5vw,2rem);text-shadow:0 3px 0 rgba(0,0,0,.25);flex:1}
+body.contrast .topbar h1,body.contrast .topbar h2{color:#ffd400}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:56px;min-width:56px;padding:.6em 1.3em;
+  border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:1.15rem;cursor:pointer;
+  box-shadow:0 6px 0 var(--accent-d),0 10px 20px rgba(0,0,0,.2);transition:transform .1s,box-shadow .1s,filter .2s;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--accent-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.big{font-size:1.5rem;min-height:72px;padding:.6em 1.8em}
+.btn.green{background:#1fae5b;box-shadow:0 6px 0 #127a3e,0 10px 20px rgba(0,0,0,.2)}
+.btn.blue{background:#2f7de1;box-shadow:0 6px 0 #1b56a3,0 10px 20px rgba(0,0,0,.2)}
+.btn.purple{background:#7b4fd6;box-shadow:0 6px 0 #5530a3,0 10px 20px rgba(0,0,0,.2)}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff;box-shadow:none;border:3px solid rgba(255,255,255,.7)}
+.btn.small{min-height:48px;font-size:1rem;padding:.4em 1em}
+.icon{font-size:1.3em;line-height:1}
+
+/* ============================================================
+   MASCOT "BLOX"
+   ============================================================ */
+.mascot{width:96px;height:110px;position:relative;flex:none;animation:bob 2.4s ease-in-out infinite}
+.mascot .ant{position:absolute;left:44px;top:0;width:8px;height:22px;background:#555;border-radius:4px}
+.mascot .ant::after{content:"";position:absolute;left:-6px;top:-12px;width:20px;height:20px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 14px #ff4d6d;animation:blinkled 1.2s infinite}
+.mascot .head{position:absolute;top:18px;left:4px;width:88px;height:76px;border-radius:22px;background:linear-gradient(#ffd166,#f9a826);box-shadow:inset 0 -8px 0 rgba(0,0,0,.12),0 6px 0 rgba(0,0,0,.18)}
+.mascot .eye{position:absolute;top:22px;width:18px;height:22px;background:#1f1747;border-radius:50%;animation:blink 4s infinite}
+.mascot .eye.l{left:18px}.mascot .eye.r{right:18px}
+.mascot .eye::after{content:"";position:absolute;top:4px;left:4px;width:6px;height:6px;background:#fff;border-radius:50%}
+.mascot .mouth{position:absolute;bottom:12px;left:28px;width:32px;height:14px;border-radius:0 0 18px 18px;background:#1f1747}
+.mascot .feet{position:absolute;bottom:0;left:18px;width:60px;height:14px;background:#7b4fd6;border-radius:8px}
+.mascot.happy{animation:jump .6s ease 3}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes jump{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-34px) rotate(-8deg)}70%{transform:translateY(-10px) rotate(6deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes blinkled{50%{opacity:.4}}
+.bubble{position:relative;background:var(--card);border-radius:20px;padding:14px 18px;font-size:1.2rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.bubble::before{content:"";position:absolute;left:-14px;top:24px;border:10px solid transparent;border-right:16px solid var(--card);border-left:0}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+.title{margin:10px 0 0;font-size:clamp(2.4rem,8vw,5rem);line-height:1.05;text-align:center;color:#fff;font-weight:900;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.title span{display:inline-block;animation:wave 2.2s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px) rotate(-4deg)}}
+.subtitle{color:#fff;font-size:clamp(1.1rem,2.8vw,1.5rem);text-align:center;margin:0;max-width:640px;font-weight:700}
+body.contrast .title,body.contrast .subtitle{color:#ffd400}
+.hero{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;max-width:980px;width:100%}
+.howto .card{text-align:center}
+.howto .num{display:inline-flex;width:54px;height:54px;border-radius:50%;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:#fff;margin-bottom:6px}
+.howto h3{margin:.2em 0;font-size:1.35rem}
+.howto p{margin:0;color:var(--soft);font-size:1.05rem}
+.homebtns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.homestage{width:min(520px,92vw);height:230px}
+
+/* ============================================================
+   MODULE MAP
+   ============================================================ */
+.mapnote{max-width:1150px;width:100%;font-size:1.1rem}
+.mapnote p{margin:.2em 0}
+.modgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;width:100%;max-width:1150px}
+.modcard{position:relative;background:var(--card);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 10px 0 var(--mc-d),0 18px 30px rgba(0,0,0,.25);border-top:12px solid var(--mc);transition:transform .2s}
+.modcard:hover{transform:translateY(-4px) rotate(-.5deg)}
+.modcard.locked{filter:grayscale(.9)}
+.modcard.next{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 10px 0 var(--mc-d),0 0 0 0 rgba(255,212,0,.9)}50%{box-shadow:0 10px 0 var(--mc-d),0 0 0 12px rgba(255,212,0,0)}}
+.modhead{display:flex;align-items:center;gap:12px}
+.modnum{width:70px;height:70px;border-radius:18px;background:var(--mc);color:#fff;font-size:2.2rem;font-weight:900;display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);flex:none}
+.modtitle{font-size:1.25rem;font-weight:800;margin:0}
+.modstep{font-size:.95rem;color:var(--soft);margin:0}
+.stars{font-size:1.6rem;letter-spacing:2px}
+.star-off{filter:grayscale(1);opacity:.35}
+.modbtns{display:flex;gap:10px;flex-wrap:wrap}
+.modbtns .btn{flex:1}
+.badge{position:absolute;top:-14px;right:12px;background:#ffd400;color:#000;font-weight:900;border-radius:999px;padding:4px 12px;font-size:.9rem;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.totalstars{background:rgba(255,255,255,.95);color:#1f1747;border-radius:999px;padding:8px 16px;font-weight:900;font-size:1.15rem}
+
+/* ============================================================
+   LEARN
+   ============================================================ */
+.learnwrap{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.25fr);gap:18px;width:100%;max-width:1150px;align-items:start}
+@media (max-width:820px){.learnwrap{grid-template-columns:1fr}}
+.lessoncard{display:flex;flex-direction:column;gap:14px}
+.lessonhead{display:flex;gap:14px;align-items:flex-start;margin-top:10px}
+.lessonhead .mascot{transform:scale(.8);transform-origin:top left;margin-right:-14px}
+.lesson-title{margin:0;font-size:clamp(1.4rem,3vw,1.9rem)}
+.lesson-text{font-size:clamp(1.15rem,2.4vw,1.4rem);margin:0}
+.lesson-text b{color:var(--accent-d)}
+body.contrast .lesson-text b{color:#ffd400}
+.eq{display:inline-block;margin-top:8px;padding:6px 16px;border-radius:14px;background:#fff3c4;color:#1f1747;font-size:1.5em;font-weight:900;letter-spacing:.04em}
+.num{display:inline-block;min-width:1.6em;text-align:center;background:#2f7de1;color:#fff;border-radius:10px;padding:0 6px;font-weight:900}
+.progressbar{height:16px;border-radius:999px;background:rgba(0,0,0,.12);overflow:hidden}
+.progressbar>div{height:100%;background:linear-gradient(90deg,#ffd400,#ff7a00);border-radius:999px;transition:width .5s}
+.stepnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stagecard{padding:12px}
+.stagecard .stage{height:320px}
+.stagetools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px;padding:6px}
+.chip{min-width:52px;height:46px;padding:0 10px;border-radius:14px;color:#fff;font-weight:900;font-size:1.3rem;display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.2);animation:popin .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popin{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1)}}
+.extra{display:flex;flex-direction:column;gap:12px;align-items:center}
+.numline{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-top:34px}
+.nl{position:relative;min-width:54px;height:50px;border-radius:14px;background:#e9e6f7;color:#9a94b8;font-weight:900;font-size:1.25rem;display:flex;align-items:center;justify-content:center;transition:background .3s,color .3s,transform .3s}
+body.contrast .nl{background:#222;color:#888}
+.nl.on{background:var(--c);color:#fff;transform:translateY(-4px)}
+.ball{position:absolute;top:-34px;left:50%;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#ff4d6d 45%,#b0003a);animation:hop .5s ease}
+@keyframes hop{0%{transform:translate(-50px,0)}50%{transform:translate(-25px,-40px)}100%{transform:translate(0,0)}}
+.explorer{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;width:100%}
+.explorer button{min-height:52px;border-radius:14px;border:3px solid transparent;background:#efeafc;font-weight:800;font-size:1.15rem;cursor:pointer}
+body.contrast .explorer button{background:#111;color:#fff;border-color:#555}
+.explorer button[aria-pressed="true"]{background:#ffd400;border-color:#1f1747;color:#000}
+.tipbox{background:linear-gradient(135deg,#fff3c4,#ffe0f0);border-radius:18px;padding:16px;font-size:1.25rem;font-weight:700;color:#1f1747;text-align:center;width:100%}
+.tipbox .big{font-size:2rem;font-weight:900;display:block;margin-top:6px}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+.quizwrap{display:grid;grid-template-columns:1fr 150px;gap:18px;width:100%;max-width:1000px;align-items:start}
+@media (max-width:700px){.quizwrap{grid-template-columns:1fr}.towercard{order:-1;display:flex;align-items:center;justify-content:center;gap:12px}.towercard .stage{display:none}}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;color:#fff;border:3px solid rgba(255,255,255,.7)}
+.dot.cur{background:#ffd400;color:#000;transform:scale(1.2)}
+.dot.ok{background:#1fae5b}
+.dot.miss{background:#b8336a}
+.streak{background:#fff;color:#1f1747;border-radius:999px;padding:6px 14px;font-weight:900;font-size:1.1rem}
+.qcard{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+.qlabel{margin:0;color:var(--soft);font-weight:800;font-size:1.1rem;text-transform:uppercase;letter-spacing:.08em}
+.qprompt{margin:0;font-size:clamp(2.6rem,9vw,4.8rem);font-weight:900;line-height:1.1;letter-spacing:.03em}
+.qprompt .q{display:inline-block;min-width:1.2em;padding:0 .2em;border-radius:16px;background:#fff3c4;color:#c75400;animation:wiggle 1.6s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.qsub{margin:0;font-size:1.3rem;font-weight:700}
+.qstage{width:100%;height:240px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:14px;width:100%;max-width:560px}
+.answers.three{grid-template-columns:repeat(3,minmax(100px,1fr))}
+.ans{min-height:84px;border-radius:20px;border:0;font-size:2.1rem;font-weight:900;cursor:pointer;color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.25);
+  transition:transform .12s,box-shadow .12s;position:relative}
+.ans:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.ans:nth-child(1){background:#e63980}.ans:nth-child(2){background:#2f7de1}.ans:nth-child(3){background:#e8730c}.ans:nth-child(4){background:#7b4fd6}
+body.contrast .ans{background:#000 !important;border:4px solid #ffd400;color:#ffd400}
+.ans.right{background:#11884a !important;animation:bounce .6s;outline:5px solid #ffd400;outline-offset:3px}
+.ans.wrong{opacity:.5;text-decoration:line-through}
+.ans .mark{position:absolute;top:6px;right:10px;font-size:1.3rem}
+@keyframes bounce{0%,100%{transform:scale(1)}40%{transform:scale(1.15)}70%{transform:scale(.95)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.shake{animation:shake .4s}
+.typebox{font-size:3rem;font-weight:900;min-width:200px;min-height:84px;border-radius:20px;border:4px dashed #b9b1e0;display:flex;align-items:center;justify-content:center;padding:0 20px;background:#faf8ff;color:#1f1747}
+body.contrast .typebox{background:#000;color:#fff;border-color:#ffd400}
+.numpad{display:grid;grid-template-columns:repeat(3,80px);gap:10px;justify-content:center}
+.numpad button{height:66px;border-radius:16px;border:0;background:#efeafc;font-size:1.8rem;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #c9c0ea;color:#1f1747}
+.numpad button:active{transform:translateY(4px);box-shadow:0 1px 0 #c9c0ea}
+.numpad .go{background:#1fae5b;color:#fff;box-shadow:0 5px 0 #127a3e}
+.numpad .del{background:#ffd6e3;box-shadow:0 5px 0 #e8a3ba}
+body.contrast .numpad button{background:#000;color:#ffd400;border:3px solid #ffd400;box-shadow:none}
+.feedback{width:100%;max-width:600px;border-radius:18px;padding:14px 18px;font-size:1.3rem;font-weight:800;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.feedback.good{background:var(--good-bg);color:var(--good)}
+.feedback.oops{background:var(--oops-bg);color:var(--oops)}
+.feedback .fic{font-size:2rem}
+.towercard{padding:10px;text-align:center}
+.towercard h3{margin:0;font-size:1rem}
+.towercard .stage{height:330px}
+.towercount{font-weight:900;font-size:1.4rem}
+
+/* ============================================================
+   RESULTS
+   ============================================================ */
+.resultcard{max-width:720px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.trophy-stage{width:220px;height:280px}
+.bigstars{font-size:4rem;display:flex;gap:10px;justify-content:center}
+.bigstars span{display:inline-block;animation:starpop .6s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes starpop{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
+.score{font-size:2.4rem;font-weight:900;margin:0}
+.resmsg{font-size:1.35rem;font-weight:700;margin:0}
+.unlock{background:#ffd400;color:#000;font-weight:900;border-radius:16px;padding:10px 18px;font-size:1.3rem;animation:popin .6s .8s both}
+.practise{background:#f4f1ff;border-radius:16px;padding:12px 18px;width:100%;text-align:left}
+body.contrast .practise{background:#111}
+.practise h3{margin:.2em 0}
+.practise ul{margin:0;padding-left:1.2em;font-size:1.25rem;font-weight:800;columns:2}
+
+/* ============================================================
+   SETTINGS DIALOG
+   ============================================================ */
+dialog{border:0;border-radius:var(--radius);padding:0;max-width:600px;width:94vw;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(20,0,60,.6)}
+.dlg{padding:22px;display:flex;flex-direction:column;gap:12px;max-height:88vh;overflow:auto}
+.dlg h2{margin:0}
+.toggle{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;background:rgba(123,79,214,.08);cursor:pointer;font-size:1.1rem}
+.toggle input{appearance:none;flex:none;width:62px;height:34px;border-radius:999px;background:#bdb6d8;position:relative;cursor:pointer;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.toggle input:checked{background:#1fae5b}
+.toggle input:checked::after{left:32px}
+.toggle small{display:block;color:var(--soft);font-size:.9rem}
+details{background:rgba(123,79,214,.08);border-radius:14px;padding:10px 14px}
+summary{cursor:pointer;font-weight:800;font-size:1.1rem}
+
+/* confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;background:#ffd400;color:#000;font-weight:900;font-size:2rem;padding:12px 28px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:toast 1.6s ease forwards;pointer-events:none}
+@keyframes toast{0%{transform:translateX(-50%) scale(0)}15%{transform:translateX(-50%) scale(1.15)}25%,80%{transform:translateX(-50%) scale(1);opacity:1}100%{transform:translateX(-50%) translateY(-40px);opacity:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to the game</a>
+<div class="bgcubes" id="bgcubes" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<main id="app">
+
+<!-- ======================= HOME ======================= -->
+<section class="screen" id="home" aria-labelledby="homeTitle">
+  <h1 class="title" id="homeTitle" aria-label="Times Table Towers"></h1>
+  <p class="subtitle">Learn your times tables with blocks, towers and grids, then test yourself with fun quizzes!</p>
+  <div class="hero">
+    <div class="mascot" aria-hidden="true"><div class="ant"></div><div class="head"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div><div class="feet"></div></div>
+    <div class="bubble" id="homeBubble">Hi! I'm Blox the robot. Let's build some maths together!</div>
+  </div>
+  <div class="stage homestage" id="homeStage" role="img" aria-label="Blocks building a tower"></div>
+  <div class="homebtns">
+    <button class="btn big green" id="startBtn"><span class="icon" aria-hidden="true">▶</span> Let's go!</button>
+    <button class="btn big ghost" id="settingsBtn"><span class="icon" aria-hidden="true">⚙</span> Settings</button>
+  </div>
+  <div class="howto">
+    <div class="card"><div class="num" style="background:#2f7de1">1</div><h3>Learn</h3><p>Watch blocks drop, stack and spin. See how times tables really work.</p></div>
+    <div class="card"><div class="num" style="background:#e63980">2</div><h3>Quiz</h3><p>Answer 10 questions. No timer, no rush. Get help with blocks anytime.</p></div>
+    <div class="card"><div class="num" style="background:#1fae5b">3</div><h3>Celebrate</h3><p>Earn stars, build your win tower and unlock the next table!</p></div>
+  </div>
+</section>
+
+<!-- ======================= MAP ======================= -->
+<section class="screen" id="map" hidden aria-labelledby="mapTitle">
+  <div class="topbar">
+    <button class="btn small ghost" data-go="home" aria-label="Back to home"><span aria-hidden="true">←</span> Home</button>
+    <h2 id="mapTitle">Choose a module</h2>
+    <span class="totalstars" id="totalStars"></span>
+    <button class="btn small ghost" data-settings aria-label="Settings"><span aria-hidden="true">⚙</span></button>
+  </div>
+  <div class="card mapnote">
+    <p><b>How it works:</b> each module is one times table. First press <b>Learn</b>, then press <b>Quiz</b>.</p>
+    <p>Get <b>6 or more out of 10</b> to unlock the next one. We start with the <b>easiest tables</b> first.</p>
+  </div>
+  <div class="modgrid" id="modgrid"></div>
+</section>
+
+<!-- ======================= LEARN ======================= -->
+<section class="screen" id="learn" hidden aria-labelledby="learnTitle">
+  <div class="topbar">
+    <button class="btn small ghost" data-go="map" aria-label="Back to modules"><span aria-hidden="true">←</span> Modules</button>
+    <h2 id="learnTitle">Learn</h2>
+    <button class="btn small ghost" data-settings aria-label="Settings"><span aria-hidden="true">⚙</span></button>
+  </div>
+  <div class="learnwrap">
+    <div class="card lessoncard">
+      <div>
+        <div class="progressbar" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" id="lessonBar"><div></div></div>
+        <p class="modstep" id="stepCount" style="margin-top:6px"></p>
+      </div>
+      <div class="lessonhead">
+        <div class="mascot" aria-hidden="true"><div class="ant"></div><div class="head"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div><div class="feet"></div></div>
+        <div>
+          <h3 class="lesson-title" id="lessonTitle"></h3>
+        </div>
+      </div>
+      <p class="lesson-text" id="lessonText"></p>
+      <div><button class="btn small blue" id="readBtn"><span aria-hidden="true">🔊</span> Read to me</button></div>
+      <div class="extra" id="learnExtra"></div>
+      <div class="stepnav">
+        <button class="btn ghost" id="prevStep" style="color:var(--ink);border-color:#c9c0ea"><span aria-hidden="true">←</span> Back</button>
+        <button class="btn green" id="nextStep">Next <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <div class="card stagecard">
+      <div class="stage" id="learnStage" role="img" aria-label="Blocks"></div>
+      <div class="chips" id="chips" aria-label="Skip counting numbers"></div>
+      <div class="stagetools">
+        <button class="btn small purple" id="rotL" aria-label="Spin blocks left"><span aria-hidden="true">⟲</span> Spin</button>
+        <button class="btn small purple" id="rotR" aria-label="Spin blocks right">Spin <span aria-hidden="true">⟳</span></button>
+        <button class="btn small purple" id="rotReset">Reset view</button>
+      </div>
+      <p class="modstep" style="text-align:center;margin:6px 0 0">Tip: drag the blocks to look around!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section class="screen" id="quiz" hidden aria-labelledby="quizTitle">
+  <div class="topbar">
+    <button class="btn small ghost" id="quitQuiz" aria-label="Stop quiz and go back to modules"><span aria-hidden="true">✕</span> Stop</button>
+    <h2 id="quizTitle">Quiz</h2>
+    <span class="streak" id="streak" aria-live="polite"></span>
+  </div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="quizwrap">
+    <div class="card qcard">
+      <p class="qlabel" id="qlabel"></p>
+      <p class="qprompt" id="qprompt" aria-live="polite"></p>
+      <p class="qsub" id="qsub"></p>
+      <div class="stage qstage" id="qStage" role="img" aria-label="Blocks" hidden></div>
+      <div class="chips" id="qchips" hidden></div>
+      <div id="answerArea" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <button class="btn small blue" id="qRead"><span aria-hidden="true">🔊</span> Read to me</button>
+        <button class="btn small purple" id="qHint"><span aria-hidden="true">🧱</span> Show me with blocks</button>
+        <button class="btn green" id="qNext" hidden>Next <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <div class="card towercard" aria-label="Your win tower">
+      <h3>Win tower</h3>
+      <div class="stage" id="towerStage" role="img" aria-label="Win tower"></div>
+      <div class="towercount" id="towerCount">0</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= RESULTS ======================= -->
+<section class="screen" id="result" hidden aria-labelledby="resTitle">
+  <div class="card resultcard">
+    <h2 id="resTitle" style="margin:0;font-size:2.2rem">Quiz complete!</h2>
+    <div class="stage trophy-stage" id="trophyStage" aria-hidden="true"></div>
+    <div class="bigstars" id="bigStars"></div>
+    <p class="score" id="resScore"></p>
+    <p class="resmsg" id="resMsg"></p>
+    <div class="unlock" id="resUnlock" hidden></div>
+    <div class="practise" id="resPractise" hidden><h3>Facts to practise</h3><ul id="resList"></ul></div>
+    <div class="homebtns">
+      <button class="btn green big" id="resNext">Next module <span aria-hidden="true">→</span></button>
+      <button class="btn blue" id="resRetry"><span aria-hidden="true">↻</span> Try again</button>
+      <button class="btn purple" id="resLearn"><span aria-hidden="true">📘</span> Learn again</button>
+      <button class="btn ghost" data-go="map" style="color:var(--ink);border-color:#c9c0ea">All modules</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ======================= SETTINGS ======================= -->
+<dialog id="settings" aria-labelledby="setTitle">
+  <div class="dlg">
+    <h2 id="setTitle">⚙ Settings</h2>
+    <label class="toggle"><input type="checkbox" data-set="speak"><span><b>Read aloud</b><small>Blox reads every question and lesson out loud.</small></span></label>
+    <label class="toggle"><input type="checkbox" data-set="sound"><span><b>Sounds</b><small>Happy sounds for right answers.</small></span></label>
+    <label class="toggle"><input type="checkbox" data-set="calm"><span><b>Calm mode</b><small>Less movement and no flashing. Good for sensitive eyes or focus.</small></span></label>
+    <label class="toggle"><input type="checkbox" data-set="easyFont"><span><b>Easy-read text</b><small>Clearer letters with more space between them (helps with dyslexia).</small></span></label>
+    <label class="toggle"><input type="checkbox" data-set="big"><span><b>Bigger text</b></span></label>
+    <label class="toggle"><input type="checkbox" data-set="contrast"><span><b>High contrast</b><small>Yellow on black, very easy to see.</small></span></label>
+    <label class="toggle"><input type="checkbox" data-set="fewer"><span><b>Fewer choices</b><small>3 answer buttons instead of 4, and no typing questions.</small></span></label>
+    <label class="toggle"><input type="checkbox" data-set="unlockAll"><span><b>Unlock all modules</b><small>For teachers and parents.</small></span></label>
+    <details>
+      <summary>For grown-ups: how this game helps</summary>
+      <ul>
+        <li><b>Concrete → visual → abstract:</b> every fact is shown as real blocks (groups, towers, grids) before it becomes a number sentence.</li>
+        <li><b>No timers.</b> Time pressure causes maths anxiety, especially for children with dyscalculia or ADHD.</li>
+        <li><b>Mistakes are safe:</b> a wrong answer shows the blocks and gives a second try. Missed facts come back later for extra practice and are listed at the end.</li>
+        <li><b>Easiest tables first:</b> 1, 2, 10, 5, 11, then 3, 4, 9, 6, 8, 7, 12.</li>
+        <li><b>Accessible:</b> fully playable by keyboard, screen-reader labels, read-aloud, no colour-only feedback (✓ and ✗ are always shown), large buttons.</li>
+        <li>Progress is saved on this device only. Nothing is sent anywhere.</li>
+      </ul>
+    </details>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between">
+      <button class="btn small" id="resetBtn" style="background:#b8336a;box-shadow:0 6px 0 #7d1d45">Reset progress</button>
+      <button class="btn green" id="closeSettings">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+/* ============================================================
+   DATA
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const COLORS = ['#ff595e','#ff924c','#f5b700','#8ac926','#2bb673','#1982c4','#4267ac','#6a4c93','#e85d9e','#00a6c7','#f77f00','#5c9e3d'];
+// Easiest first: research-backed teaching order.
+const ORDER = [1,2,10,5,11,3,4,9,6,8,7,12];
+const MIX = 'mix';
+const MIX_NEEDS = 3; // tables passed before the mixed challenge opens
+const TIPS = {
+  1:{t:'Any number times 1 stays exactly the same!', ex:'7 × 1 = 7'},
+  2:{t:'Times 2 is <b>doubling</b>. Add the number to itself.', ex:'6 × 2 = 6 + 6 = 12'},
+  3:{t:'Count in 3s: 3, 6, 9, 12… Tap your fingers as you count!', ex:'4 × 3 = 3, 6, 9, 12'},
+  4:{t:'Times 4 is <b>double, then double again</b>.', ex:'6 × 4 → 12 → 24'},
+  5:{t:'Answers always end in <b>0 or 5</b>. Just like the minutes on a clock!', ex:'7 × 5 = 35'},
+  6:{t:'Times 6 is <b>times 3, then double it</b>.', ex:'4 × 6 → 12 → 24'},
+  7:{t:'Remember <b>5, 6, 7, 8</b>: 56 = 7 × 8. Use facts you know to build others!', ex:'7 × 8 = 56'},
+  8:{t:'Times 8 is <b>double, double, double</b>!', ex:'3 × 8 → 6 → 12 → 24'},
+  9:{t:'Times 10, then <b>take one group away</b>. The digits of the answer always add up to 9!', ex:'6 × 9 = 60 − 6 = 54'},
+  10:{t:'Every answer ends in <b>0</b>. The digits move one place to the left.', ex:'8 × 10 = 80'},
+  11:{t:'Up to 9 × 11, just <b>write the digit twice</b>!', ex:'4 × 11 = 44'},
+  12:{t:'Times 10, then <b>add times 2</b>.', ex:'4 × 12 = 40 + 8 = 48'}
+};
+const PRAISE = ['Brilliant!','Super!','You got it!','Amazing!','Fantastic!','Great thinking!','Wow!','Top marks!','Nailed it!','Awesome!'];
+const colorOf = n => COLORS[(ORDER.indexOf(n)+12)%12];
+
+/* ============================================================
+   SAVED STATE
+   ============================================================ */
+const KEY = 'times-table-towers-v1';
+const defaults = {
+  progress:{},
+  settings:{speak:true,sound:true,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,easyFont:false,big:false,contrast:matchMedia('(prefers-contrast: more)').matches,fewer:false,unlockAll:false}
+};
+let state;
+try{ state = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ state = {}; }
+state = {progress:state.progress||{}, settings:Object.assign({}, defaults.settings, state.settings||{})};
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
+const S = () => state.settings;
+const isCalm = () => S().calm;
+const prog = m => state.progress[m] || (state.progress[m] = {learned:false,best:0,stars:0,passed:false});
+
+/* ============================================================
+   SPEECH & SOUND
+   ============================================================ */
+function say(text, force){
+  if((!S().speak && !force) || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = .88; u.pitch = 1.1; u.lang = 'en-GB';
+  speechSynthesis.speak(u);
+}
+function announce(text){ const l=$('#live'); l.textContent=''; setTimeout(()=>l.textContent=text,50); }
+let actx;
+function tone(freq, dur, type='sine', when=0, vol=.15){
+  if(!S().sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+.05);
+  }catch(e){}
+}
+const sfx = {
+  click(){ tone(700,.07,'triangle',0,.08) },
+  good(){ [523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',i*.08,.14)) },
+  oops(){ tone(330,.18,'sine',0,.1); tone(262,.28,'sine',.14,.1) },
+  drop(){ tone(260+Math.random()*240,.08,'square',0,.035) },
+  pop(){ tone(900+Math.random()*300,.06,'sine',0,.08) },
+  fanfare(){ [523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.14,.16)); [262,330,392].forEach((f,i)=>tone(f,1.2,'sine',.98,.06)) }
+};
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+const cvs = $('#confetti'), ctx = cvs.getContext('2d');
+let parts = [], confRunning = false;
+function sizeCanvas(){ const d=devicePixelRatio||1; cvs.width=innerWidth*d; cvs.height=innerHeight*d; ctx.setTransform(d,0,0,d,0,0); }
+addEventListener('resize', sizeCanvas); sizeCanvas();
+function confetti(n=140, x=innerWidth/2, y=innerHeight/3, power=1){
+  if(isCalm()) return;
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, sp = (4+Math.random()*9)*power;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-6*power,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.4,
+      c:COLORS[i%COLORS.length],shape:Math.random()<.3?'c':(Math.random()<.5?'s':'r'),life:0});
+  }
+  if(!confRunning){ confRunning=true; requestAnimationFrame(confLoop); }
+}
+function confLoop(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.y < innerHeight+40 && p.life < 400);
+  for(const p of parts){
+    p.life++; p.vy += .28; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c;
+    if(p.shape==='c'){ ctx.beginPath(); ctx.arc(0,0,p.s/2,0,Math.PI*2); ctx.fill(); }
+    else if(p.shape==='s'){ star(p.s); }
+    else ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2*Math.abs(Math.cos(p.life/8))+1);
+    ctx.restore();
+  }
+  if(parts.length) requestAnimationFrame(confLoop); else { confRunning=false; ctx.clearRect(0,0,innerWidth,innerHeight); }
+}
+function star(s){ ctx.beginPath(); for(let i=0;i<10;i++){ const r=i%2?s*.35:s*.8, a=i*Math.PI/5; ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);} ctx.closePath(); ctx.fill(); }
+function burstAt(el, n=50){ if(!el) return confetti(n); const r=el.getBoundingClientRect(); confetti(n, r.left+r.width/2, r.top+r.height/2, .7); }
+function toast(text){ const t=document.createElement('div'); t.className='toast'; t.textContent=text; t.setAttribute('aria-hidden','true'); document.body.appendChild(t); setTimeout(()=>t.remove(),1700); }
+
+/* ============================================================
+   3D BLOCK SCENE (CSS 3D transforms)
+   ============================================================ */
+class Scene{
+  constructor(stage, o={}){
+    this.stage = stage; this.o = o;
+    this.world = document.createElement('div'); this.world.className = 'world';
+    stage.appendChild(this.world);
+    this.rx0 = o.rx ?? -24; this.ry0 = o.ry ?? -30;
+    this.rx = this.rx0; this.ry = this.ry0; this.timers = []; this.cubes = [];
+    this.apply();
+    if(o.drag !== false) this.enableDrag();
+  }
+  apply(){ this.world.style.transform = `rotateX(${this.rx}deg) rotateY(${this.ry}deg)`; }
+  resetView(){ this.rx=this.rx0; this.ry=this.ry0; this.apply(); }
+  rotate(d){ this.ry += d; this.apply(); }
+  enableDrag(){
+    let sx=0, sy=0, down=false;
+    this.stage.addEventListener('pointerdown', e => { down=true; sx=e.clientX; sy=e.clientY; this.stage.setPointerCapture(e.pointerId); this.world.classList.add('dragging'); });
+    this.stage.addEventListener('pointermove', e => { if(!down) return;
+      this.ry += (e.clientX-sx)*.5; this.rx = Math.max(-80, Math.min(20, this.rx-(e.clientY-sy)*.4)); sx=e.clientX; sy=e.clientY; this.apply(); });
+    const up = () => { down=false; this.world.classList.remove('dragging'); };
+    this.stage.addEventListener('pointerup', up); this.stage.addEventListener('pointercancel', up);
+  }
+  later(fn, ms){ this.timers.push(setTimeout(fn, ms)); }
+  clear(){ this.timers.forEach(clearTimeout); this.timers=[]; this.world.innerHTML=''; this.cubes=[]; }
+  fit(groups, per, only){
+    const w = this.stage.clientWidth || 360, h = this.stage.clientHeight || 300;
+    const rows = Math.min((w*.6)/(per*1.08), (h*.75)/(groups*1.3*.6+1));
+    const towers = Math.min((w*.62)/(groups*1.45*1.08), (h*(only==='towers'?.88:.72))/(per*1.08));
+    const fit = only==='towers' ? towers : only==='rows' ? rows : Math.min(rows, towers);
+    return Math.max(9, Math.min(this.o.max || 46, fit));
+  }
+  pos(g, i, mode){
+    const G=this.groups, P=this.per, gap=this.s*1.08;
+    if(mode==='towers') return [(g-(G-1)/2)*gap*1.45, (P*gap)/2-(i+.5)*gap, 0];
+    return [(i-(P-1)/2)*gap, 0, (g-(G-1)/2)*gap*1.3];
+  }
+  cubeEl(color, label=''){
+    const c = document.createElement('div'); c.className='cube';
+    c.style.setProperty('--c', color); c.style.setProperty('--s', this.s+'px');
+    c.innerHTML = `<i class="f fr">${label}</i><i class="f bk"></i><i class="f rt"></i><i class="f lt"></i><i class="f tp"></i><i class="f bt"></i>`;
+    return c;
+  }
+  place(c, [x,y,z]){ c.style.transform = `translate3d(${x-this.s/2}px,${y-this.s/2}px,${z}px)`; }
+  /* Build `groups` groups of `per` blocks. Options: mode ('rows'|'towers'), animate, fromGroup, onGroup(g), label */
+  build(groups, per, o={}){
+    this.clear(); this.groups=groups; this.per=per; this.mode=o.mode||'rows';
+    this.s = this.fit(groups, per, o.fit);
+    const anim = o.animate !== false && !isCalm();
+    const from = o.fromGroup || 0;
+    const total = groups*per;
+    const step = Math.max(22, Math.min(110, 1500/Math.max(1,(groups-from)*per)));
+    let t = 120;
+    const pending = [];
+    for(let g=0; g<groups; g++){
+      for(let i=0; i<per; i++){
+        const c = this.cubeEl(COLORS[(o.rainbow ? i : g)%12], o.labels ? (o.labels===true ? (g*per+i+1) : o.labels(g,i)) : ''); this.world.appendChild(c); this.cubes.push(c);
+        c.dataset.g=g; c.dataset.i=i;
+        const p = this.pos(g,i,this.mode);
+        if(anim && g>=from){
+          c.classList.add('pre'); c.style.transition='none'; this.place(c,[p[0],p[1]-420,p[2]]);
+          pending.push([c,p,t,g,i===per-1]); t += step;
+        } else this.place(c,p);
+      }
+      if(anim && g>=from) t += step*3;
+    }
+    void this.world.offsetWidth; // commit start positions
+    for(const [c,p,d,g,last] of pending){
+      c.style.transition='';
+      this.later(()=>{ c.classList.remove('pre'); this.place(c,p); if(last){ sfx.drop(); o.onGroup && o.onGroup(g); } }, d);
+    }
+    if(o.onGroup) for(let g=0; g<(anim?from:groups); g++) o.onGroup(g, true);
+    this.stage.setAttribute('aria-label', o.label || `${groups} ${groups===1?'group':'groups'} of ${per} ${per===1?'block':'blocks'}. ${total} blocks altogether.`);
+    return t;
+  }
+  layout(mode){
+    this.mode = mode;
+    this.cubes.forEach((c,k)=>{
+      c.style.transitionDelay = isCalm() ? '0s' : (k*12)+'ms';
+      this.place(c, this.pos(+c.dataset.g, +c.dataset.i, mode));
+    });
+    this.later(()=>this.cubes.forEach(c=>c.style.transitionDelay=''), this.cubes.length*12+800);
+  }
+  /* Single growing stack (win tower) */
+  initStack(n){ this.clear(); this.groups=1; this.per=n; this.mode='towers'; this.s=this.fit(1,n,'towers'); this.count=0; }
+  addToStack(color){
+    const i = this.count++; const c = this.cubeEl(color, '✓'); this.world.appendChild(c);
+    const p = this.pos(0,i,'towers');
+    if(isCalm()){ this.place(c,p); return c; }
+    c.classList.add('pre'); c.style.transition='none'; this.place(c,[p[0],p[1]-380,p[2]]);
+    void c.offsetWidth; c.style.transition='';
+    requestAnimationFrame(()=>{ c.classList.remove('pre'); this.place(c,p); });
+    return c;
+  }
+}
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+function show(id){
+  speechSynthesis && speechSynthesis.cancel();
+  $$('.screen').forEach(s => s.hidden = s.id !== id);
+  window.scrollTo(0,0);
+  const h = $('#'+id+' h1, #'+id+' h2');
+  if(h){ h.tabIndex = -1; h.focus({preventScroll:true}); }
+}
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if(go){ sfx.click(); go.dataset.go==='map' ? openMap() : openHome(); }
+  if(e.target.closest('[data-settings]')) openSettings();
+});
+
+/* ---------- Background floating cubes ---------- */
+(function bg(){
+  const box = $('#bgcubes');
+  for(let k=0;k<9;k++){
+    const wrap = document.createElement('div'); wrap.className='bgc';
+    const s = 34 + Math.random()*40;
+    wrap.style.left = (Math.random()*95)+'%'; wrap.style.top = (Math.random()*90)+'%';
+    wrap.style.animationDelay = (-Math.random()*14)+'s';
+    const c = document.createElement('div'); c.className='cube';
+    c.style.setProperty('--c', COLORS[k%12]); c.style.setProperty('--s', s+'px');
+    c.style.animationDuration = (14+Math.random()*12)+'s'; c.style.animationDelay = (-Math.random()*20)+'s';
+    const n = 2+Math.floor(Math.random()*11);
+    c.innerHTML = `<i class="f fr">${n}</i><i class="f bk">×</i><i class="f rt">${n*2}</i><i class="f lt">=</i><i class="f tp">${n}</i><i class="f bt"></i>`;
+    wrap.appendChild(c); box.appendChild(wrap);
+  }
+})();
+
+/* ---------- Home ---------- */
+const homeTitle = $('#homeTitle');
+'Times Table Towers'.split('').forEach((ch,i)=>{
+  const s=document.createElement('span'); s.textContent = ch===' ' ? ' ' : ch; s.setAttribute('aria-hidden','true');
+  s.style.animationDelay = (i*.08)+'s'; s.style.color = ch===' '?'':COLORS[i%12];
+  homeTitle.appendChild(s);
+});
+let homeScene;
+function openHome(){
+  show('home');
+  if(!homeScene) homeScene = new Scene($('#homeStage'), {rx:-20, ry:-25, max:30});
+  let k = 2;
+  const cycle = () => {
+    if($('#home').hidden) return;
+    const per = [3,4,5,2,6][k%5], g = 2 + (k%3);
+    homeScene.build(g, per, {mode: k%2 ? 'towers':'rows', label:`${g} groups of ${per} blocks make ${g*per}`});
+    $('#homeBubble').textContent = k===2 ? "Hi! I'm Blox the robot. Let's build some maths together!" : `Look! ${g} groups of ${per} make ${g*per}. That's ${g} × ${per} = ${g*per}!`;
+    homeScene.later(()=>homeScene.layout(k%2?'rows':'towers'), 2600);
+    homeScene.later(()=>{ k++; cycle(); }, 5200);
+  };
+  cycle();
+}
+$('#startBtn').onclick = () => { sfx.click(); say("Choose a module. Start with the one that is glowing."); openMap(); };
+$('#settingsBtn').onclick = () => openSettings();
+
+/* ---------- Module map ---------- */
+function isUnlocked(m){
+  if(S().unlockAll) return true;
+  if(m === MIX) return passedTables().length >= MIX_NEEDS;
+  const k = ORDER.indexOf(m);
+  return k === 0 || prog(ORDER[k-1]).passed;
+}
+const passedTables = () => ORDER.filter(t => prog(t).passed);
+function starsHTML(n){ return [0,1,2].map(i=>`<span class="${i<n?'':'star-off'}" aria-hidden="true">⭐</span>`).join(''); }
+function openMap(){
+  show('map');
+  const grid = $('#modgrid'); grid.innerHTML='';
+  let total = 0;
+  const firstOpen = [...ORDER, MIX].find(m => isUnlocked(m) && !prog(m).passed);
+  [...ORDER, MIX].forEach((m, idx) => {
+    const p = prog(m); total += p.stars;
+    const open = isUnlocked(m), isMix = m===MIX;
+    const col = isMix ? '#e63980' : colorOf(m);
+    const card = document.createElement('div');
+    card.className = 'modcard' + (open?'':' locked') + (m===firstOpen?' next':'');
+    card.style.setProperty('--mc', col); card.style.setProperty('--mc-d', `color-mix(in srgb, ${col} 60%, #000)`);
+    const name = isMix ? 'Mixed Challenge' : `The ${m} times table`;
+    const status = !open ? (isMix?`Pass ${MIX_NEEDS} tables to unlock`:'Locked: pass the module before') : p.passed ? `Passed! Best score ${p.best}` : p.learned ? 'Lesson done. Try the quiz!' : 'Start with Learn';
+    card.innerHTML = `
+      ${m===firstOpen?'<span class="badge">Up next!</span>':''}
+      <div class="modhead"><div class="modnum" aria-hidden="true">${isMix?'?':'×'+m}</div>
+        <div><p class="modtitle">${isMix?'':'Module '+(idx+1)+': '}${name}</p><p class="modstep">${open?'':'🔒 '}${status}</p></div></div>
+      <div class="stars" role="img" aria-label="${p.stars} out of 3 stars">${starsHTML(p.stars)}</div>
+      <div class="modbtns">
+        ${isMix?'':`<button class="btn small blue" ${open?'':'disabled'} data-learn="${m}" aria-label="Learn the ${m} times table">📘 Learn</button>`}
+        <button class="btn small green" ${open?'':'disabled'} data-quiz="${m}" aria-label="Quiz: ${name}">🎯 Quiz</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+  $('#totalStars').textContent = `⭐ ${total} / ${(ORDER.length+1)*3}`;
+  $('#totalStars').setAttribute('aria-label', `${total} stars collected out of ${(ORDER.length+1)*3}`);
+  grid.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { sfx.click(); openLearn(+b.dataset.learn); });
+  grid.querySelectorAll('[data-quiz]').forEach(b => b.onclick = () => { sfx.click(); startQuiz(b.dataset.quiz===MIX?MIX:+b.dataset.quiz); });
+}
+
+/* ============================================================
+   LEARN
+   ============================================================ */
+let learnScene, L = {n:2, step:0, steps:[]};
+const chipBox = $('#chips');
+function chip(box, value, color){ const c=document.createElement('div'); c.className='chip'; c.style.background=color; c.textContent=value; box.appendChild(c); sfx.pop(); }
+const learnChip = (g,n) => chip(chipBox, (g+1)*n, COLORS[g%12]);
+
+function lessonSteps(n){
+  const m = n===3 ? 4 : 3, p = m*n, extra = $('#learnExtra');
+  const rows = k => k===1 ? '1 row' : k+' rows';
+  const blocks = k => k===1 ? 'block' : 'blocks';
+  return [
+    { title:`Meet the ${n} times table`,
+      html:`The sign <b>×</b> means <b>“groups of”</b>.<br>Here is <b>1 group</b> of <span class="num">${n}</span> ${blocks(n)}.<br><span class="eq">1 × ${n} = ${n}</span>`,
+      speak:`The times sign means groups of. Here is 1 group of ${n}. 1 times ${n} equals ${n}.`,
+      run(){ learnScene.build(1,n,{onGroup:g=>learnChip(g,n)}); } },
+    { title:'Add more groups',
+      html:`Watch the groups drop in. Count along with me!<br><b>${m} groups</b> of <span class="num">${n}</span> make <b>${p}</b>.<br><span class="eq">${m} × ${n} = ${p}</span>`,
+      speak:`Watch the groups drop in. Count along with me. ${Array.from({length:m},(_,k)=>(k+1)*n).join(', ')}. ${m} groups of ${n} make ${p}. So ${m} times ${n} equals ${p}.`,
+      run(){ learnScene.build(m,n,{onGroup:g=>learnChip(g,n)}); } },
+    { title:'Stack them into towers',
+      html:`Now each group jumps into a <b>tower</b>.<br>Same blocks, new shape. Still <b>${p}</b> blocks!<br><span class="eq">${m} towers of ${n} = ${p}</span>`,
+      speak:`Now each group jumps into a tower. Same blocks, new shape. There are still ${p} blocks.`,
+      run(){
+        learnScene.build(m,n,{animate:false,onGroup:g=>learnChip(g,n)});
+        learnScene.later(()=>learnScene.layout('towers'), 700);
+        const b = button('🔁 Switch: rows / towers','purple'); let t=true;
+        b.onclick = () => { t=!t; learnScene.layout(t?'towers':'rows'); sfx.pop(); };
+        extra.appendChild(b);
+      } },
+    { title:'Turn it around',
+      html:`Spin the grid. ${rows(m)} of ${n} becomes ${rows(n)} of ${m}!<br>The answer does <b>not</b> change.<br><span class="eq">${m} × ${n} = ${n} × ${m} = ${p}</span><br>Order doesn't matter, so you know <b>twice as many facts</b>!`,
+      speak:`Spin the grid. ${rows(m)} of ${n} becomes ${rows(n)} of ${m}. The answer does not change. ${m} times ${n} and ${n} times ${m} both equal ${p}. So you know twice as many facts.`,
+      run(){
+        learnScene.build(m,n,{animate:false,onGroup:g=>learnChip(g,n)});
+        learnScene.rx = -70; learnScene.ry = 0; learnScene.apply();
+        learnScene.later(()=>{ learnScene.ry = 90; learnScene.apply(); sfx.pop(); }, 900);
+        const b = button('🔄 Spin it!','purple');
+        b.onclick = () => { learnScene.rotate(90); sfx.pop(); };
+        extra.appendChild(b);
+      } },
+    { title:'Hop along: skip counting',
+      html:`Counting in <span class="num">${n}</span>s is called <b>skip counting</b>.<br>Press <b>Hop!</b> Each hop adds one more group of ${n}. Say each number out loud!`,
+      speak:`Counting in ${n}s is called skip counting. Press Hop. Each hop adds one more group of ${n}. Say each number out loud.`,
+      run(){
+        learnScene.build(0,n,{});
+        const line = document.createElement('div'); line.className='numline'; line.setAttribute('aria-label','Number line');
+        for(let k=1;k<=12;k++){ const d=document.createElement('div'); d.className='nl'; d.style.setProperty('--c',COLORS[(k-1)%12]); d.textContent=k*n; line.appendChild(d); }
+        const ball = document.createElement('div'); ball.className='ball'; ball.setAttribute('aria-hidden','true');
+        let hops = 0;
+        const hopB = button('🐸 Hop!','green'), resetB = button('↺ Start again','blue');
+        const row = document.createElement('div'); row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
+        row.append(hopB, resetB);
+        hopB.onclick = () => {
+          if(hops>=12) return;
+          hops++; const d=line.children[hops-1]; d.classList.add('on'); d.appendChild(ball);
+          ball.style.animation='none'; void ball.offsetWidth; ball.style.animation='';
+          learnScene.build(hops, n, {mode:'towers', fromGroup:hops-1});
+          say(String(hops*n), true); announce(`${hops} times ${n} is ${hops*n}`); sfx.pop();
+          if(hops===12){ hopB.disabled=true; toast('You did it! 🎉'); confetti(80); say(`Amazing! You counted all the way to ${12*n}!`, true); }
+        };
+        resetB.onclick = () => { hops=0; [...line.children].forEach(c=>c.classList.remove('on')); ball.remove(); hopB.disabled=false; learnScene.build(0,n,{}); hopB.focus(); };
+        extra.append(line, row);
+      } },
+    { title:'Explore the whole table',
+      html:`Here is the whole <b>${n} times table</b>.<br>Press any fact to <b>build it</b> with blocks!`,
+      speak:`Here is the whole ${n} times table. Press any fact to build it with blocks.`,
+      run(){
+        const grid = document.createElement('div'); grid.className='explorer';
+        for(let k=1;k<=12;k++){
+          const b = document.createElement('button'); b.textContent = `${k} × ${n} = ${k*n}`; b.setAttribute('aria-pressed','false');
+          b.onclick = () => {
+            grid.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true');
+            chipBox.innerHTML=''; learnScene.resetView();
+            learnScene.build(k,n,{mode: k>6?'rows':'towers', onGroup:g=>learnChip(g,n)});
+            say(`${k} times ${n} equals ${k*n}`, true);
+          };
+          grid.appendChild(b);
+        }
+        extra.appendChild(grid);
+        learnScene.build(4,n,{onGroup:g=>learnChip(g,n)});
+      } },
+    { title:'Top tip!',
+      html:`${TIPS[n].t}`,
+      speak:`Top tip. ${TIPS[n].t.replace(/<[^>]+>/g,'')} For example: ${TIPS[n].ex.replace(/×/g,'times').replace(/=/g,'equals').replace(/→/g,', then').replace(/−/g,'take away')}. Now you're ready for the quiz!`,
+      run(){
+        const tip = document.createElement('div'); tip.className='tipbox'; tip.innerHTML=`Example:<span class="big">${TIPS[n].ex}</span>`;
+        const go = button('🎯 I\'m ready! Start the quiz','green big');
+        go.onclick = () => { sfx.click(); startQuiz(n); };
+        extra.append(tip, go);
+        learnScene.build(2,n,{mode:'towers',onGroup:g=>learnChip(g,n)});
+        prog(n).learned = true; save();
+      } }
+  ];
+}
+function button(label, cls){ const b=document.createElement('button'); b.className='btn '+(cls||''); b.textContent=label; return b; }
+
+function openLearn(n){
+  L = {n, step:0, steps:lessonSteps(n)};
+  show('learn');
+  $('#learnTitle').textContent = `Learn: the ${n} times table`;
+  if(!learnScene) learnScene = new Scene($('#learnStage'));
+  renderStep();
+}
+function renderStep(){
+  const st = L.steps[L.step];
+  learnScene.clear(); learnScene.resetView(); chipBox.innerHTML=''; $('#learnExtra').innerHTML='';
+  $('#lessonTitle').textContent = st.title;
+  $('#lessonText').innerHTML = st.html;
+  $('#stepCount').textContent = `Step ${L.step+1} of ${L.steps.length}`;
+  const pct = Math.round((L.step+1)/L.steps.length*100);
+  $('#lessonBar').firstElementChild.style.width = pct+'%'; $('#lessonBar').setAttribute('aria-valuenow', pct);
+  $('#prevStep').disabled = L.step===0;
+  $('#nextStep').hidden = L.step===L.steps.length-1;
+  st.run();
+  say(st.speak);
+  $('#lessonTitle').tabIndex=-1;
+}
+$('#nextStep').onclick = () => { if(L.step<L.steps.length-1){ L.step++; sfx.click(); renderStep(); $('#lessonTitle').focus({preventScroll:true}); } };
+$('#prevStep').onclick = () => { if(L.step>0){ L.step--; sfx.click(); renderStep(); $('#lessonTitle').focus({preventScroll:true}); } };
+$('#readBtn').onclick = () => say(L.steps[L.step].speak, true);
+$('#rotL').onclick = () => learnScene.rotate(-45);
+$('#rotR').onclick = () => learnScene.rotate(45);
+$('#rotReset').onclick = () => learnScene.resetView();
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+let Q = null, qScene, towerScene;
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const rnd = n => Math.floor(Math.random()*n);
+
+function makeQuestions(mod){
+  let facts;
+  if(mod===MIX){
+    const pool = passedTables().length ? passedTables() : ORDER;
+    facts = Array.from({length:12}, () => ({a:1+rnd(12), b:pool[rnd(pool.length)]}));
+  } else {
+    facts = shuffle([...Array(12)].map((_,i)=>i+1)).slice(0,10).map(a=>({a, b:mod}));
+  }
+  let types = ['mc','type','count','missing','mc','tf','type','count','missing','mc','type','mc'];
+  if(S().fewer) types = types.map(t => t==='type' ? 'mc' : t);
+  types = shuffle(types.slice(0, facts.length));
+  return facts.map((f,i) => {
+    let type = types[i];
+    if(type==='count' && (f.a>6 || f.b>8)) type = 'mc';
+    const swap = Math.random()<.35;
+    return {a:f.a, b:f.b, p:f.a*f.b, type, x:swap?f.b:f.a, y:swap?f.a:f.b, repeat:false};
+  });
+}
+function options(q){
+  const k = S().fewer ? 3 : 4;
+  if(q.type==='missing'){
+    const set = new Set([q.a]);
+    shuffle([q.a-1,q.a+1,q.a-2,q.a+2,q.a+3,q.a-3].filter(v=>v>=1&&v<=12)).forEach(v=>{ if(set.size<k) set.add(v); });
+    return shuffle([...set]);
+  }
+  const p = q.p, set = new Set([p]);
+  const cands = shuffle([p+q.b,p-q.b,p+q.a,p-q.a,p+1,p-1,p+2,p-2,p+10,p-10,(q.a+1)*(q.b+1)].filter(v=>v>=0&&v!==p));
+  for(const c of cands){ if(set.size>=k) break; set.add(c); }
+  let e=3; while(set.size<k) set.add(p+(e++));
+  return shuffle([...set]);
+}
+
+function startQuiz(mod){
+  const list = makeQuestions(mod);
+  Q = {mod, list, idx:0, total:list.length, score:0, streak:0, bestStreak:0, attempts:0, locked:false, missed:[], typed:''};
+  show('quiz');
+  $('#quizTitle').textContent = mod===MIX ? 'Mixed Challenge' : `Quiz: the ${mod} times table`;
+  if(!qScene) qScene = new Scene($('#qStage'), {max:34});
+  if(!towerScene) towerScene = new Scene($('#towerStage'), {rx:-14, ry:-30, drag:false, max:28});
+  towerScene.initStack(Q.total);
+  $('#towerCount').textContent = `0 / ${Q.total}`;
+  say(mod===MIX ? 'Mixed challenge! Questions from all your tables.' : `Quiz time! The ${mod} times table. Take your time.`);
+  setTimeout(renderQ, 300);
+}
+const cur = () => Q.list[Q.idx];
+function renderDots(){
+  const d = $('#dots'); d.innerHTML='';
+  for(let i=0;i<Q.total;i++){
+    const q = Q.list[i], el = document.createElement('div');
+    el.className = 'dot' + (q.result==='ok'?' ok':q.result==='miss'?' miss':'') + (i===Q.idx?' cur':'');
+    el.textContent = q.result==='ok' ? '✓' : q.result==='miss' ? '✗' : i+1;
+    d.appendChild(el);
+  }
+}
+function promptHTML(q){
+  if(q.type==='missing') return { html:`<span class="q">?</span> × ${q.b} = ${q.p}`, speak:`What times ${q.b} equals ${q.p}?`, sub:'Find the missing number' };
+  if(q.type==='tf'){ q.shown = q.shown ?? (Math.random()<.5 ? q.p : options({...q,type:'mc'}).find(v=>v!==q.p)); return { html:`${q.x} × ${q.y} = ${q.shown}`, speak:`Is ${q.x} times ${q.y} equal to ${q.shown}? True or false?`, sub:'True or false?' }; }
+  if(q.type==='count') return { html:`${q.a} × ${q.b} = <span class="q">?</span>`, speak:`${q.a} towers of ${q.b} blocks. How many blocks altogether?`, sub:`${q.a} towers of ${q.b}. How many blocks altogether?` };
+  return { html:`${q.x} × ${q.y} = <span class="q">?</span>`, speak:`What is ${q.x} times ${q.y}?`, sub: q.type==='type' ? 'Type your answer' : 'Choose the answer' };
+}
+function renderQ(){
+  const q = cur(); Q.attempts = 0; Q.locked = false; Q.typed = '';
+  renderDots();
+  $('#qlabel').textContent = q.repeat ? 'Bonus practice ✨' : `Question ${Q.idx+1} of ${Q.total}`;
+  const pr = promptHTML(q);
+  $('#qprompt').innerHTML = pr.html; $('#qprompt').setAttribute('aria-label', pr.speak);
+  $('#qsub').textContent = pr.sub;
+  $('#feedback').hidden = true; $('#qNext').hidden = true; $('#qHint').hidden = false;
+  $('#qchips').hidden = true; $('#qchips').innerHTML='';
+  if(q.type==='count'){ $('#qStage').hidden=false; qScene.resetView(); qScene.build(q.a,q.b,{mode:'towers',fit:'towers',label:`${q.a} towers of ${q.b} blocks`}); $('#qHint').hidden = true; }
+  else { $('#qStage').hidden=true; qScene.clear(); }
+  $('#streak').textContent = Q.streak>=2 ? `🔥 ${Q.streak} in a row` : `⭐ ${Q.score}`;
+  const area = $('#answerArea'); area.innerHTML='';
+  if(q.type==='type') renderTyping(area);
+  else {
+    const box = document.createElement('div'); box.className='answers';
+    const opts = q.type==='tf' ? [{v:true,l:'✓ True'},{v:false,l:'✗ False'}] : options(q).map(v=>({v,l:String(v)}));
+    if(opts.length===3) box.classList.add('three');
+    opts.forEach(o => {
+      const b = document.createElement('button'); b.className='ans'; b.textContent=o.l; b.dataset.v = o.v;
+      if(q.type==='tf') b.style.fontSize='1.7rem';
+      b.onclick = () => answer(o.v, b);
+      box.appendChild(b);
+    });
+    area.appendChild(box);
+    setTimeout(()=>box.firstElementChild.focus({preventScroll:true}), 60);
+  }
+  say(pr.speak); announce(pr.speak);
+}
+function renderTyping(area){
+  const disp = document.createElement('div'); disp.className='typebox'; disp.id='typebox'; disp.tabIndex=0; disp.setAttribute('aria-live','polite'); disp.setAttribute('aria-label','Your answer'); disp.textContent='?';
+  const pad = document.createElement('div'); pad.className='numpad';
+  ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k => {
+    const b = document.createElement('button'); b.textContent=k;
+    if(k==='⌫'){ b.className='del'; b.setAttribute('aria-label','Delete'); }
+    if(k==='✓'){ b.className='go'; b.setAttribute('aria-label','Check my answer'); }
+    b.onclick = () => typeKey(k);
+    pad.appendChild(b);
+  });
+  area.append(disp, pad);
+  setTimeout(()=>disp.focus({preventScroll:true}), 60);
+}
+function typeKey(k){
+  if(!Q || Q.locked || cur().type!=='type') return;
+  const disp = $('#typebox'); if(!disp) return;
+  if(k==='⌫') Q.typed = Q.typed.slice(0,-1);
+  else if(k==='✓'){ if(Q.typed) answer(+Q.typed, disp); else disp.classList.add('shake'), setTimeout(()=>disp.classList.remove('shake'),400); return; }
+  else if(Q.typed.length<3) { Q.typed += k; sfx.click(); }
+  disp.textContent = Q.typed || '?';
+}
+document.addEventListener('keydown', e => {
+  if($('#quiz').hidden || !Q || $('#settings').open) return;
+  if(/^[0-9]$/.test(e.key)){ e.preventDefault(); typeKey(e.key); }
+  else if(e.key==='Backspace'){ e.preventDefault(); typeKey('⌫'); }
+  else if(e.key==='Enter' && cur() && cur().type==='type' && !Q.locked && !document.activeElement?.closest('.numpad')){ e.preventDefault(); typeKey('✓'); }
+});
+
+function answer(val, el){
+  if(Q.locked) return;
+  const q = cur();
+  const correct = q.type==='missing' ? q.a : q.type==='tf' ? (q.shown===q.p) : q.p;
+  const ok = (q.type==='tf') ? (String(val)===String(correct)) : (+val === correct);
+  const fb = $('#feedback'); fb.hidden = false;
+  const fact = `${q.x} × ${q.y} = ${q.p}`;
+  if(ok){
+    Q.locked = true;
+    const firstTry = Q.attempts===0;
+    if(!q.repeat){
+      q.result = firstTry ? 'ok' : 'miss';
+      if(firstTry){ Q.score++; Q.streak++; Q.bestStreak=Math.max(Q.bestStreak,Q.streak); towerScene.addToStack(COLORS[(Q.score-1)%12]); $('#towerCount').textContent=`${Q.score} / ${Q.total}`; }
+    }
+    if(el && el.classList.contains('ans')){ el.classList.add('right'); el.insertAdjacentHTML('beforeend','<span class="mark" aria-hidden="true">✓</span>'); }
+    const praise = firstTry ? PRAISE[rnd(PRAISE.length)] : 'Yes! Well done for trying again!';
+    fb.className='feedback good'; fb.innerHTML = `<span class="fic" aria-hidden="true">✓</span> ${praise} <b>${fact}</b>`;
+    sfx.good(); burstAt(el, firstTry?60:30);
+    say(`${praise} ${q.x} times ${q.y} equals ${q.p}.`);
+    if(firstTry && [3,5,8,10].includes(Q.streak)){ setTimeout(()=>{ toast(`🔥 ${Q.streak} in a row!`); confetti(120); say(`${Q.streak} in a row! You're on fire!`); }, 500); }
+    $('#qHint').hidden = true;
+    renderDots();
+    setTimeout(nextQ, Q.streak && [3,5,8,10].includes(Q.streak) ? 2600 : 1900);
+  } else {
+    Q.attempts++; Q.streak = 0;
+    if(el && el.classList.contains('ans')){ el.classList.add('wrong'); el.disabled = true; el.insertAdjacentHTML('beforeend','<span class="mark" aria-hidden="true">✗</span>'); el.setAttribute('aria-label', el.textContent.replace(/[✓✗]/g,'')+', not correct'); }
+    else if(el){ el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),400); }
+    sfx.oops();
+    const lastChance = q.type==='tf' || Q.attempts>=2;
+    if(!lastChance){
+      fb.className='feedback oops'; fb.innerHTML = `<span class="fic" aria-hidden="true">🤔</span> Nearly! Let's look at the blocks together, then try again.`;
+      say(`Nearly! Let's look at the blocks together. ${q.a} groups of ${q.b}. Try again.`);
+      showHint(q);
+      if(q.type==='type'){ Q.typed=''; $('#typebox').textContent='?'; }
+    } else {
+      Q.locked = true;
+      if(!q.repeat){ q.result='miss'; Q.missed.push(q); Q.list.push({...q, repeat:true, type: q.type==='type'?'type':'mc', shown:undefined}); }
+      $$('#answerArea .ans').forEach(b => { if(String(b.dataset.v)===String(correct)){ b.classList.add('right'); b.insertAdjacentHTML('beforeend','<span class="mark" aria-hidden="true">✓</span>'); }});
+      if(q.type==='type') $('#typebox').textContent = q.p;
+      fb.className='feedback oops'; fb.innerHTML = `<span class="fic" aria-hidden="true">💡</span> The answer is <b>${fact}</b>. ${q.repeat?'':'We\'ll practise this one again soon!'}`;
+      say(`That's OK. ${q.x} times ${q.y} equals ${q.p}. ${q.repeat?'':"We'll practise this one again soon."}`);
+      showHint(q);
+      $('#qHint').hidden = true; $('#qNext').hidden = false; $('#qNext').focus();
+      renderDots();
+    }
+  }
+}
+function showHint(q){
+  $('#qStage').hidden = false; $('#qchips').hidden = false; $('#qchips').innerHTML='';
+  qScene.resetView();
+  qScene.build(q.a, q.b, {mode: q.a>6 ? 'rows':'towers', fit: q.a>6 ? 'rows':'towers', onGroup:g=>chip($('#qchips'), (g+1)*q.b, COLORS[g%12])});
+  $('#qHint').hidden = true;
+}
+$('#qHint').onclick = () => { const q=cur(); showHint(q); say(`${q.a} groups of ${q.b}. Count in ${q.b}s!`, true); };
+$('#qRead').onclick = () => say(promptHTML(cur()).speak, true);
+$('#qNext').onclick = () => { sfx.click(); nextQ(); };
+$('#quitQuiz').onclick = () => { if(confirm('Stop this quiz? Your score will not be saved.')) { Q=null; openMap(); } };
+function nextQ(){
+  if(!Q || $('#quiz').hidden) return;
+  Q.idx++;
+  if(Q.idx >= Q.list.length) return finishQuiz();
+  renderQ();
+}
+
+/* ============================================================
+   RESULTS & CELEBRATION
+   ============================================================ */
+let trophyScene;
+function finishQuiz(){
+  const {mod, score, total} = Q;
+  const pct = score/total;
+  const stars = pct===1 ? 3 : pct>=.8 ? 2 : pct>=.6 ? 1 : 0;
+  const passed = pct >= .6;
+  const p = prog(mod);
+  const wasUnlocked = [...ORDER, MIX].filter(isUnlocked);
+  p.best = Math.max(p.best, score); p.stars = Math.max(p.stars, stars); p.passed = p.passed || passed;
+  save();
+  const newly = [...ORDER, MIX].filter(m => isUnlocked(m) && !wasUnlocked.includes(m));
+  show('result');
+  $('#resTitle').textContent = passed ? (stars===3?'PERFECT! 🏆':'You did it! 🎉') : 'Great effort! 💪';
+  $('#resScore').textContent = `${score} out of ${total}`;
+  const msgs = {3:"Every single one right! You're a times table superstar!",2:'Excellent work! Your brain is getting stronger and stronger.',1:'Well done, you passed! Practise a bit more to win more stars.',0:"You finished the quiz, and that's brilliant! Have another look at the lesson, then try again. Every try makes your brain stronger."};
+  $('#resMsg').textContent = msgs[stars];
+  const bs = $('#bigStars'); bs.innerHTML=''; bs.setAttribute('role','img'); bs.setAttribute('aria-label', `${stars} out of 3 stars`);
+  [0,1,2].forEach(i => { const s=document.createElement('span'); s.textContent='⭐'; s.setAttribute('aria-hidden','true'); if(i>=stars) s.className='star-off'; s.style.animationDelay=(.4+i*.45)+'s'; bs.appendChild(s); if(i<stars) setTimeout(()=>{sfx.pop(); tone(660+i*220,.25,'triangle',0,.15);}, 400+i*450); });
+  const un = $('#resUnlock');
+  if(newly.length){ un.hidden=false; un.textContent = '🔓 Unlocked: ' + newly.map(m => m===MIX?'the Mixed Challenge':`the ${m} times table`).join(' and ') + '!'; }
+  else un.hidden = true;
+  const pr = $('#resPractise'), list = $('#resList');
+  const uniq = [...new Map(Q.missed.map(q=>[`${q.a}x${q.b}`,q])).values()];
+  if(uniq.length){ pr.hidden=false; list.innerHTML = uniq.map(q=>`<li>${q.a} × ${q.b} = ${q.p}</li>`).join(''); } else pr.hidden = true;
+  // next button
+  const next = mod===MIX ? null : ORDER[ORDER.indexOf(mod)+1] ?? MIX;
+  const nb = $('#resNext');
+  nb.hidden = !next || !isUnlocked(next);
+  nb.onclick = () => { sfx.click(); next===MIX ? startQuiz(MIX) : openLearn(next); };
+  if(next && next!==MIX) nb.innerHTML = `Next: the ${next} times table <span aria-hidden="true">→</span>`;
+  else nb.innerHTML = `Next: Mixed Challenge <span aria-hidden="true">→</span>`;
+  $('#resRetry').onclick = () => { sfx.click(); startQuiz(mod); };
+  $('#resLearn').hidden = mod===MIX;
+  $('#resLearn').onclick = () => { sfx.click(); openLearn(mod); };
+  // 3D trophy: a spinning stack of win blocks
+  if(!trophyScene) trophyScene = new Scene($('#trophyStage'), {rx:-18, ry:0, drag:false, max:40});
+  trophyScene.build(1, Math.max(1,score), {mode:'towers', fit:'towers', rainbow:true, label:''});
+  trophyScene.world.style.transition='transform 6s linear';
+  let spin = 0; clearInterval(trophyScene.spinT);
+  trophyScene.spinT = setInterval(()=>{ if($('#result').hidden) return clearInterval(trophyScene.spinT); if(!isCalm()){ spin+=360; trophyScene.ry=spin; trophyScene.apply(); } }, 6000);
+  requestAnimationFrame(()=>{ if(!isCalm()){ spin=360; trophyScene.ry=spin; trophyScene.apply(); } });
+  // party!
+  if(passed){
+    sfx.fanfare();
+    confetti(180, innerWidth*.5, innerHeight*.35, 1.3);
+    setTimeout(()=>confetti(120, innerWidth*.2, innerHeight*.5, 1.1), 500);
+    setTimeout(()=>confetti(120, innerWidth*.8, innerHeight*.5, 1.1), 900);
+    if(stars===3) setTimeout(()=>confetti(220, innerWidth*.5, innerHeight*.2, 1.5), 1500);
+  } else { sfx.good(); confetti(60); }
+  say(`${$('#resTitle').textContent.replace(/[^\w\s!']/g,'')}. You got ${score} out of ${total}. ${msgs[stars]} ${newly.length?un.textContent.replace(/[^\w\s!]/g,''):''}`);
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function applySettings(){
+  const s = S();
+  document.body.classList.toggle('calm', s.calm);
+  document.body.classList.toggle('easy-font', s.easyFont);
+  document.body.classList.toggle('big', s.big);
+  document.body.classList.toggle('contrast', s.contrast);
+  $$('[data-set]').forEach(i => i.checked = !!s[i.dataset.set]);
+}
+function openSettings(){ applySettings(); $('#settings').showModal(); }
+$$('[data-set]').forEach(i => i.onchange = () => {
+  S()[i.dataset.set] = i.checked; save(); applySettings();
+  if(i.dataset.set==='speak' && i.checked) say('Read aloud is on.');
+  if(i.dataset.set==='unlockAll' && !$('#map').hidden) openMap();
+});
+$('#closeSettings').onclick = () => { $('#settings').close(); if(!$('#map').hidden) openMap(); };
+$('#resetBtn').onclick = () => { if(confirm('Delete all stars and progress on this device?')){ state.progress={}; save(); $('#settings').close(); openMap(); } };
+
+applySettings();
+openHome();
+</script>
+</body>
+</html>
