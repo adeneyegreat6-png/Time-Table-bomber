@@ -20,6 +20,19 @@ A colourful, 3D, browser-based game that **teaches** multiplication tables and t
    - Every first-try correct answer drops a block onto your **win tower**.
 4. **Celebrate:** confetti, fanfare, stars (3 stars for 10/10, 2 for 8+, 1 for 6+), a spinning trophy tower, and a list of facts to practise. **6/10 unlocks the next module.**
 
+## Coming back every day: streak + robot
+
+**Daily streak (forgiving by design)**
+- **Daily goal:** finish 1 lesson or 1 quiz. Any score counts, because effort counts.
+- The home screen shows the streak, a flame (grey until today's goal is done) and the last 7 days (🔥 played, 💤 rest day).
+- **Rest days 💤:** if a day is missed, a saved rest day keeps the streak going automatically. Kids start with 1, earn another every 7 days, and can hold up to 2.
+- **No punishment:** if the streak does end, the robot says "Welcome back! I missed you" and gives a rest day back. It never says "you lost your streak". Anxious children quit games that make them feel they failed.
+
+**My robot (avatar)**
+- The robot buddy belongs to the child: they choose its name, colour, eyes, mouth, hat and extra (cape, bow tie, medal…). It appears on every screen and jumps for joy at right answers.
+- New items unlock from **stars** won in quizzes and from the child's **best-ever streak**. Unlocked items are **never taken away**, even if the streak ends.
+- The first rewards come fast: the party hat unlocks after the first day, the cap after the first star. The crown needs 30 stars.
+
 ## Accessibility and learning differences
 
 | Need | What the game does |
@@ -32,7 +45,7 @@ A colourful, 3D, browser-based game that **teaches** multiplication tables and t
 | Motor and keyboard users | Big buttons (56px+), full keyboard play (Tab, Enter, number keys), visible focus outlines, screen-reader labels. |
 | Teachers and parents | "Unlock all modules" option, plus a "For grown-ups" explainer inside Settings. |
 
-Progress is saved in the browser on that device only (`localStorage`). Nothing is sent anywhere.
+Progress, streak and robot are saved in the browser on that device only (`localStorage`). Nothing is sent anywhere.
 
 ## Tech
 
