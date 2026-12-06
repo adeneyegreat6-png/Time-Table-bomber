@@ -699,12 +699,14 @@ const prog = m => state.progress[m] || (state.progress[m] = {learned:false,best:
 /* ============================================================
    SPEECH & SOUND
    ============================================================ */
+const hasSpeech = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+function stopSpeech(){ try{ if(hasSpeech()) speechSynthesis.cancel(); }catch(e){} }
 function say(text, force){
-  if((!S().speak && !force) || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
+  if((!S().speak && !force) || !hasSpeech()) return;
+  try{ speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.rate = .88; u.pitch = 1.1; u.lang = 'en-GB';
-  speechSynthesis.speak(u);
+  speechSynthesis.speak(u); }catch(e){}
 }
 function announce(text){ const l=$('#live'); l.textContent=''; setTimeout(()=>l.textContent=text,50); }
 let actx;
@@ -1044,7 +1046,7 @@ function celebrateDay(day, items){
    SCREENS
    ============================================================ */
 function show(id){
-  speechSynthesis && speechSynthesis.cancel();
+  stopSpeech();
   $$('.screen').forEach(s => s.hidden = s.id !== id);
   window.scrollTo(0,0);
   const h = $('#'+id+' h1, #'+id+' h2');
@@ -1540,15 +1542,18 @@ function applySettings(){
   document.body.classList.toggle('contrast', s.contrast);
   $$('[data-set]').forEach(i => i.checked = !!s[i.dataset.set]);
 }
-function openSettings(){ applySettings(); $('#settings').showModal(); }
+function closeSettings(){ const d=$('#settings'); if(d.close) d.close(); else d.removeAttribute('open'); }
+function openSettings(){ applySettings(); const d=$('#settings'); if(d.showModal) d.showModal(); else d.setAttribute('open',''); }
 $$('[data-set]').forEach(i => i.onchange = () => {
   S()[i.dataset.set] = i.checked; save(); applySettings();
   if(i.dataset.set==='speak' && i.checked) say('Read aloud is on.');
   if(i.dataset.set==='unlockAll' && !$('#map').hidden) openMap();
 });
-$('#closeSettings').onclick = () => { $('#settings').close(); if(!$('#map').hidden) openMap(); };
-$('#resetBtn').onclick = () => { if(confirm('Delete all stars, streaks, robot items and progress on this device?')){ state.progress={}; state.daily={streak:0,best:0,lastDay:null,freezes:1,history:{}}; state.avatar={color:'yellow',eyes:'normal',mouth:'smile',hat:'none',extra:'none',pet:'none',name:'Blox'}; state.bolts=0; state.seen=allItems().filter(isItemUnlocked).map(i=>i.key); save(); paintAll(); $('#settings').close(); openMap(); } };
+$('#closeSettings').onclick = () => { closeSettings(); if(!$('#map').hidden) openMap(); };
+$('#resetBtn').onclick = () => { if(confirm('Delete all stars, streaks, robot items and progress on this device?')){ state.progress={}; state.daily={streak:0,best:0,lastDay:null,freezes:1,history:{}}; state.avatar={color:'yellow',eyes:'normal',mouth:'smile',hat:'none',extra:'none',pet:'none',name:'Blox'}; state.bolts=0; state.seen=allItems().filter(isItemUnlocked).map(i=>i.key); save(); paintAll(); closeSettings(); openMap(); } };
 
+// No voice on this device/viewer? Hide the read-aloud controls instead of showing buttons that do nothing.
+if(!hasSpeech()){ ['#readBtn','#qRead'].forEach(id => $(id).hidden = true); const t=document.querySelector('[data-set="speak"]'); if(t) t.closest('.toggle').hidden = true; }
 applySettings();
 checkStreak();
 openHome();
